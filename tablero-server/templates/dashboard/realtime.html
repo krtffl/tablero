@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Tiempo real - {{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="realtime-section">
+    <div class="realtime-hero"
+         hx-get="/dashboard/{{ site_id }}/realtime/fragment"
+         hx-trigger="every 5s"
+         hx-swap="innerHTML">
+        <div class="realtime-count">
+            <span class="realtime-dot"></span>
+            <span class="realtime-number">{{ realtime.active_visitors }}</span>
+            <span class="realtime-label">visitantes activos</span>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <h3>P&aacute;ginas activas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>P&aacute;gina</th>
+                    <th>Visitantes</th>
+                </tr>
+            </thead>
+            <tbody
+                hx-get="/dashboard/{{ site_id }}/realtime/pages-fragment"
+                hx-trigger="every 5s"
+                hx-swap="innerHTML">
+                {% for page in realtime.top_pages %}
+                <tr>
+                    <td class="cell-name">{{ page.path }}</td>
+                    <td class="cell-num">{{ page.visitors }}</td>
+                </tr>
+                {% endfor %}
+                {% if realtime.top_pages.is_empty() %}
+                <tr><td colspan="2" class="empty-state">Ning&uacute;n visitante activo</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

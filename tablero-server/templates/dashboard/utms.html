@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Campa&ntilde;as - {{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="tables-grid">
+    <div class="table-card">
+        <h3>Fuentes UTM</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fuente</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in utm_sources.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if utm_sources.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-card">
+        <h3>Medios UTM</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Medio</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in utm_mediums.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if utm_mediums.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-card">
+        <h3>Campa&ntilde;as UTM</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Campa&ntilde;a</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in utm_campaigns.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if utm_campaigns.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

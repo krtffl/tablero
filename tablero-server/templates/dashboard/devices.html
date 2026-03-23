@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dispositivos - {{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="tables-grid">
+    <div class="table-card">
+        <h3>Navegadores</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Navegador</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in browsers.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if browsers.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-card">
+        <h3>Sistemas operativos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sistema</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in os_list.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if os_list.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-card">
+        <h3>Tipos de dispositivo</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Visitantes</th>
+                    <th>%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in device_types.items %}
+                <tr>
+                    <td class="cell-name">{{ item.name }}</td>
+                    <td class="cell-num">{{ item.visitors }}</td>
+                    <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+                </tr>
+                {% endfor %}
+                {% if device_types.items.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

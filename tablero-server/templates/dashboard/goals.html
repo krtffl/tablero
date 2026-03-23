@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Objetivos - {{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="table-card full-width">
+    <h2>Objetivos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Objetivo</th>
+                <th>Completados</th>
+                <th>Tasa de conversi&oacute;n</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for goal in goals %}
+            <tr>
+                <td class="cell-name">{{ goal.name }}</td>
+                <td class="cell-num">{{ goal.completions }}</td>
+                <td class="cell-num">{{ goal.conversion_rate|fmt("{:.1}") }}%</td>
+            </tr>
+            {% endfor %}
+            {% if goals.is_empty() %}
+            <tr><td colspan="3" class="empty-state">No hay objetivos configurados</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

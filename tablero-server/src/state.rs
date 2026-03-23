@@ -1,0 +1,24 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+
+use tablero_core::config::Config;
+use tablero_core::db::duckdb::DuckDbPool;
+use tablero_core::db::sqlite::SqlitePool;
+use tablero_core::ingestion::buffer::EventBuffer;
+use tablero_core::session::SessionTracker;
+
+/// Shared application state for all axum routes.
+///
+/// `DuckDB` and `SQLite` connections are not `Sync`, so they live behind
+/// a `Mutex` to satisfy axum's `Send + Sync + Clone` requirement.
+#[derive(Clone)]
+pub struct AppState {
+    pub config: Arc<Config>,
+    pub duck: Arc<Mutex<DuckDbPool>>,
+    pub sqlite: Arc<Mutex<SqlitePool>>,
+    pub buffer: Arc<EventBuffer>,
+    pub sessions: Arc<Mutex<SessionTracker>>,
+    pub registered_domains: Arc<HashMap<String, i64>>,
+}

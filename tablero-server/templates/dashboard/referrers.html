@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Fuentes - {{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="table-card full-width">
+    <h2>Fuentes de tr&aacute;fico</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fuente</th>
+                <th>Visitantes</th>
+                <th>Visitas de p&aacute;gina</th>
+                <th>%</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in breakdown.items %}
+            <tr>
+                <td class="cell-name">{{ item.name }}</td>
+                <td class="cell-num">{{ item.visitors }}</td>
+                <td class="cell-num">{{ item.pageviews }}</td>
+                <td class="cell-num">{{ item.percentage|fmt("{:.1}") }}%</td>
+            </tr>
+            {% endfor %}
+            {% if breakdown.items.is_empty() %}
+            <tr><td colspan="4" class="empty-state">Sin datos para este periodo</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+    {% if has_more %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="?period={{ period }}&page={{ page - 1 }}">&laquo; Anterior</a>
+        {% endif %}
+        <span>P&aacute;gina {{ page }}</span>
+        <a href="?period={{ period }}&page={{ page + 1 }}">Siguiente &raquo;</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

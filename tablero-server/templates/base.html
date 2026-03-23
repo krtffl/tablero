@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}tablero{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <a href="/dashboard/{{ site_id }}" class="logo">tablero</a>
+            <div class="nav-links">
+                <a href="/dashboard/{{ site_id }}"{% if active == "overview" %} class="active"{% endif %}>Resumen</a>
+                <a href="/dashboard/{{ site_id }}/realtime"{% if active == "realtime" %} class="active"{% endif %}>Tiempo real</a>
+                <a href="/dashboard/{{ site_id }}/pages"{% if active == "pages" %} class="active"{% endif %}>P&aacute;ginas</a>
+                <a href="/dashboard/{{ site_id }}/referrers"{% if active == "referrers" %} class="active"{% endif %}>Fuentes</a>
+                <a href="/dashboard/{{ site_id }}/countries"{% if active == "countries" %} class="active"{% endif %}>Pa&iacute;ses</a>
+                <a href="/dashboard/{{ site_id }}/devices"{% if active == "devices" %} class="active"{% endif %}>Dispositivos</a>
+                <a href="/dashboard/{{ site_id }}/utms"{% if active == "utms" %} class="active"{% endif %}>Campa&ntilde;as</a>
+                <a href="/dashboard/{{ site_id }}/goals"{% if active == "goals" %} class="active"{% endif %}>Objetivos</a>
+            </div>
+            <a href="/logout" class="logout-link">Salir</a>
+        </nav>
+        <main>
+            <header class="top-bar">
+                <h1 class="site-name">{{ site_name }}</h1>
+                <div class="period-selector">
+                    <a href="?period=day"{% if period == "day" %} class="active"{% endif %}>Hoy</a>
+                    <a href="?period=7d"{% if period == "7d" %} class="active"{% endif %}>7 d&iacute;as</a>
+                    <a href="?period=30d"{% if period == "30d" %} class="active"{% endif %}>30 d&iacute;as</a>
+                    <a href="?period=12mo"{% if period == "12mo" %} class="active"{% endif %}>12 meses</a>
+                </div>
+            </header>
+            <section class="content">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

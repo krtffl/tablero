@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesi&oacute;n - tablero</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <h1 class="auth-logo">tablero</h1>
+        <p class="auth-subtitle">Anal&iacute;tica web respetuosa con la privacidad</p>
+        {% if let Some(msg) = error %}
+        <div class="auth-error">{{ msg }}</div>
+        {% endif %}
+        <form method="POST" action="/login" class="auth-form">
+            <label for="email">Correo electr&oacute;nico</label>
+            <input type="email" id="email" name="email" required autofocus placeholder="tu@correo.com">
+            <label for="password">Contrase&ntilde;a</label>
+            <input type="password" id="password" name="password" required placeholder="Tu contrase&ntilde;a">
+            <button type="submit">Entrar</button>
+        </form>
+        <p class="auth-link">&iquest;No tienes cuenta? <a href="/register">Registrarse</a></p>
+    </div>
+</body>
+</html>

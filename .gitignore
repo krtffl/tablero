@@ -1,0 +1,9 @@
+/target
+*.swp
+*.swo
+.DS_Store
+.env
+.env.*
+
+# Data directory (DuckDB + SQLite databases)
+/data/

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site_name }} - tablero{% endblock %}
+
+{% block content %}
+<div class="stat-cards">
+    <div class="stat-card">
+        <span class="stat-label">Visitas de p&aacute;gina</span>
+        <span class="stat-value">{{ stats.pageviews }}</span>
+        <span class="stat-change {% if stats.pageviews_change >= 0.0 %}positive{% else %}negative{% endif %}">
+            {% if stats.pageviews_change >= 0.0 %}+{% endif %}{{ stats.pageviews_change|fmt("{:.1}") }}%
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Visitantes</span>
+        <span class="stat-value">{{ stats.visitors }}</span>
+        <span class="stat-change {% if stats.visitors_change >= 0.0 %}positive{% else %}negative{% endif %}">
+            {% if stats.visitors_change >= 0.0 %}+{% endif %}{{ stats.visitors_change|fmt("{:.1}") }}%
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Tasa de rebote</span>
+        <span class="stat-value">{{ stats.bounce_rate|fmt("{:.1}") }}%</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Duraci&oacute;n media</span>
+        <span class="stat-value">{{ stats.avg_duration_secs|fmt("{:.0}") }}s</span>
+    </div>
+</div>
+
+<div class="chart-container">
+    <h2>Visitas</h2>
+    <div class="bar-chart">
+        {% for point in timeseries %}
+        <div class="bar-group" title="{{ point.timestamp }}: {{ point.pageviews }} visitas, {{ point.visitors }} visitantes">
+            <div class="bar" style="height: {% if max_pageviews > 0 %}{{ point.pageviews * 100 / max_pageviews }}{% else %}0{% endif %}%"></div>
+            <span class="bar-label">{{ point.timestamp|truncate(10) }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="tables-grid">
+    <div class="table-card">
+        <h3>P&aacute;ginas principales</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>P&aacute;gina</th>
+                    <th>Visitantes</th>
+                    <th>Visitas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for page in top_pages %}
+                <tr>
+                    <td class="cell-name">{{ page.name }}</td>
+                    <td class="cell-num">{{ page.visitors }}</td>
+                    <td class="cell-num">{{ page.pageviews }}</td>
+                </tr>
+                {% endfor %}
+                {% if top_pages.is_empty() %}
+                <tr><td colspan="3" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <a href="/dashboard/{{ site_id }}/pages?period={{ period }}" class="table-more">Ver todo &rarr;</a>
+    </div>
+
+    <div class="table-card">
+        <h3>Fuentes de tr&aacute;fico</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fuente</th>
+                    <th>Visitantes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for referrer in top_referrers %}
+                <tr>
+                    <td class="cell-name">{{ referrer.name }}</td>
+                    <td class="cell-num">{{ referrer.visitors }}</td>
+                </tr>
+                {% endfor %}
+                {% if top_referrers.is_empty() %}
+                <tr><td colspan="2" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <a href="/dashboard/{{ site_id }}/referrers?period={{ period }}" class="table-more">Ver todo &rarr;</a>
+    </div>
+
+    <div class="table-card">
+        <h3>Pa&iacute;ses</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Pa&iacute;s</th>
+                    <th>Visitantes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for country in top_countries %}
+                <tr>
+                    <td class="cell-name">{{ country.name }}</td>
+                    <td class="cell-num">{{ country.visitors }}</td>
+                </tr>
+                {% endfor %}
+                {% if top_countries.is_empty() %}
+                <tr><td colspan="2" class="empty-state">Sin datos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <a href="/dashboard/{{ site_id }}/countries?period={{ period }}" class="table-more">Ver todo &rarr;</a>
+    </div>
+</div>
+{% endblock %}
