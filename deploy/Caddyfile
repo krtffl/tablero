@@ -1,0 +1,35 @@
+# Caddy reverse proxy configuration for tablero managed cloud.
+# Replace analytics.tablero.es with your actual domain.
+# Caddy automatically provisions and renews Let's Encrypt TLS certificates.
+
+analytics.tablero.es {
+    # Reverse proxy all requests to the tablero container
+    reverse_proxy tablero:8080
+
+    # Enable gzip compression
+    encode gzip
+
+    # Security headers
+    header {
+        # Prevent clickjacking
+        X-Frame-Options "SAMEORIGIN"
+        # Prevent MIME type sniffing
+        X-Content-Type-Options "nosniff"
+        # Referrer policy for privacy
+        Referrer-Policy "strict-origin-when-cross-origin"
+        # CSP: allow inline styles for dashboard
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+    }
+
+    # Rate limiting at the edge (complement to tablero's internal rate limiting)
+    # Caddy doesn't have built-in rate limiting, but the security headers above
+    # combined with tablero's governor-based rate limiter provide adequate protection.
+
+    # Access logging
+    log {
+        output file /data/access.log {
+            roll_size 100mb
+            roll_keep 5
+        }
+    }
+}

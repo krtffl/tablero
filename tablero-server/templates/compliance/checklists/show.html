@@ -1,0 +1,84 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}{{ checklist_name }} - {{ system.name }} - cumpleia{% endblock %}
+{% block header %}{{ checklist_name }}{% endblock %}
+
+{% block content %}
+<div class="checklist-meta">
+    <span>Sistema: <strong>{{ system.name }}</strong></span>
+    <span>&bull; Progreso: {{ progress.required_percent()|fmt("{:.0}") }}% de elementos obligatorios</span>
+    {% if progress.is_complete() %}
+    <span class="badge badge-success">Completado</span>
+    {% endif %}
+</div>
+
+{% if !checklist_description.is_empty() %}
+<p class="checklist-description">{{ checklist_description }}</p>
+{% endif %}
+
+<div class="progress-bar-container" style="margin-bottom: 2rem">
+    <div class="progress-bar" style="width: {{ progress.required_percent()|fmt("{:.0}") }}%"></div>
+    <span class="progress-text">{{ progress.required_answered }} / {{ progress.required_total }} obligatorios</span>
+</div>
+
+{% for section in sections %}
+<div class="checklist-section">
+    <h3>{{ section.title }}</h3>
+
+    {% for item in section.items %}
+    <div class="checklist-item {% if item.answered %}answered{% endif %}">
+        <div class="item-text">
+            <p>{{ item.text }}{% if item.required %} <span class="required-mark">*</span>{% endif %}</p>
+        </div>
+
+        <form method="POST"
+              action="/compliance/inventory/{{ system.id }}/checklist/{{ guide_id }}/item/{{ item.id }}"
+              class="item-form">
+            {% if item.input_type == "yes_no" %}
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="response" value="yes"
+                           {% if item.response == "yes" %}checked{% endif %}>
+                    S&iacute;
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="response" value="no"
+                           {% if item.response == "no" %}checked{% endif %}>
+                    No
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="response" value="na"
+                           {% if item.response == "na" %}checked{% endif %}>
+                    N/A
+                </label>
+            </div>
+            {% elif item.input_type == "text" %}
+            <textarea name="response" rows="2" class="item-textarea"
+                      placeholder="Describa...">{{ item.response }}</textarea>
+            {% elif item.input_type == "scale" %}
+            <select name="response" class="item-select">
+                <option value="">Seleccionar</option>
+                <option value="1" {% if item.response == "1" %}selected{% endif %}>1 - Muy bajo</option>
+                <option value="2" {% if item.response == "2" %}selected{% endif %}>2 - Bajo</option>
+                <option value="3" {% if item.response == "3" %}selected{% endif %}>3 - Medio</option>
+                <option value="4" {% if item.response == "4" %}selected{% endif %}>4 - Alto</option>
+                <option value="5" {% if item.response == "5" %}selected{% endif %}>5 - Muy alto</option>
+            </select>
+            {% endif %}
+
+            <div class="item-notes">
+                <input type="text" name="notes" placeholder="Notas (opcional)"
+                       value="{{ item.note }}">
+            </div>
+
+            <button type="submit" class="btn-sm btn-save">Guardar</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<div class="checklist-footer">
+    <a href="/compliance/inventory/{{ system.id }}" class="btn-secondary">Volver al sistema</a>
+</div>
+{% endblock %}

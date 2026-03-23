@@ -1,0 +1,32 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}Evaluación - {{ system.name }} - cumpleia{% endblock %}
+{% block header %}Evaluación: {{ tree_name }}{% endblock %}
+
+{% block content %}
+<div class="assessment-container">
+    <div class="assessment-meta">
+        <span>Sistema: <strong>{{ system.name }}</strong></span>
+        <span>&bull; Preguntas respondidas: {{ progress_count }}</span>
+    </div>
+
+    <div class="question-card">
+        <p class="question-text">{{ question_text }}</p>
+        {% if help_text.is_some() %}
+        <p class="question-help">{{ help_text.as_deref().unwrap_or("") }}</p>
+        {% endif %}
+
+        <div class="options-list">
+            {% for (label, next_id) in options %}
+            <form method="POST" action="/compliance/inventory/{{ system.id }}/assess" class="option-form">
+                <input type="hidden" name="tree_id" value="{{ tree_id }}">
+                <input type="hidden" name="node_id" value="{{ node_id }}">
+                <input type="hidden" name="answer" value="{{ label }}">
+                <input type="hidden" name="answers_json" value="{{ answers_json }}">
+                <button type="submit" class="option-btn">{{ label }}</button>
+            </form>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

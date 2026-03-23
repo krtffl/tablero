@@ -1,0 +1,106 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}{{ system.name }} - cumpleia{% endblock %}
+{% block header %}{{ system.name }}{% endblock %}
+
+{% block content %}
+<div class="detail-header">
+    <div class="detail-meta">
+        <span class="badge {{ system.risk_css_class() }}">{{ system.risk_label() }}</span>
+        <span class="meta-text">{{ system.status_label() }}</span>
+        {% if system.department.is_some() %}
+        <span class="meta-text">&bull; {{ system.department.as_deref().unwrap_or("") }}</span>
+        {% endif %}
+    </div>
+    <div class="detail-actions">
+        <a href="/compliance/inventory/{{ system.id }}/edit" class="btn-secondary">Editar</a>
+        {% if system.status != "retired" %}
+        <form method="POST" action="/compliance/inventory/{{ system.id }}/retire" style="display:inline">
+            <button type="submit" class="btn-danger" onclick="return confirm('&iquest;Retirar este sistema?')">Retirar</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h3>Informaci&oacute;n general</h3>
+        <dl class="detail-list">
+            <dt>Proveedor</dt>
+            <dd>{{ system.provider.as_deref().unwrap_or("No especificado") }}</dd>
+            <dt>Finalidad</dt>
+            <dd>{{ system.purpose }}</dd>
+            {% if system.notes.is_some() %}
+            <dt>Notas</dt>
+            <dd>{{ system.notes.as_deref().unwrap_or("") }}</dd>
+            {% endif %}
+            <dt>Registrado</dt>
+            <dd>{{ system.created_at|truncate(10) }}</dd>
+        </dl>
+    </div>
+
+    <div class="detail-card">
+        <h3>Clasificaci&oacute;n de riesgo</h3>
+        {% match latest_assessment %}
+        {% when Some with (assessment) %}
+        <p class="assessment-status">
+            &Uacute;ltima evaluaci&oacute;n: <strong>{{ assessment.status }}</strong>
+            {% if assessment.result.is_some() %}
+            &mdash; {{ assessment.result.as_deref().unwrap_or("") }}
+            {% endif %}
+        </p>
+        {% when None %}
+        <p class="assessment-empty">A&uacute;n no se ha realizado ninguna evaluaci&oacute;n.</p>
+        {% endmatch %}
+
+        <div class="assess-links">
+            {% for tree in available_trees %}
+            <a href="/compliance/inventory/{{ system.id }}/assess?tree_id={{ tree.id }}" class="btn-secondary btn-sm">
+                Evaluar: {{ tree.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="table-card full-width" style="margin-top: 1.5rem">
+    <h3>Gu&iacute;as de cumplimiento</h3>
+    {% if checklist_progress.is_empty() %}
+    <p class="empty-state" style="padding: 1.5rem">No hay gu&iacute;as de cumplimiento cargadas.</p>
+    {% else %}
+    <table>
+        <thead>
+            <tr>
+                <th>Gu&iacute;a</th>
+                <th>Progreso</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in checklist_progress %}
+            <tr>
+                <td class="cell-name">{{ entry.guide_name }}</td>
+                <td>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: {{ entry.percent|fmt("{:.0}") }}%"></div>
+                        <span class="progress-text">{{ entry.percent|fmt("{:.0}") }}%</span>
+                    </div>
+                </td>
+                <td>
+                    {% if entry.complete %}
+                    <span class="badge badge-success">Completado</span>
+                    {% else %}
+                    <span class="badge badge-neutral">En progreso</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/compliance/inventory/{{ system.id }}/checklist/{{ entry.guide_id }}" class="btn-sm">Abrir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

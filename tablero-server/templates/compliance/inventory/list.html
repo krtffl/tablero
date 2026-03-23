@@ -1,0 +1,48 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}Inventario de sistemas IA - cumpleia{% endblock %}
+{% block header %}Inventario de sistemas de IA{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <a href="/compliance/inventory/new" class="btn-primary">+ Registrar sistema</a>
+</div>
+
+{% if systems.is_empty() %}
+<div class="empty-hero">
+    <h2>Sin sistemas registrados</h2>
+    <p>Registre sus sistemas de IA para comenzar la evaluaci&oacute;n de cumplimiento.</p>
+</div>
+{% else %}
+<div class="table-card full-width">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Proveedor</th>
+                <th>Departamento</th>
+                <th>Clasificaci&oacute;n</th>
+                <th>Estado</th>
+                <th>Actualizado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sys in systems %}
+            <tr>
+                <td class="cell-name">
+                    <a href="/compliance/inventory/{{ sys.id }}">{{ sys.name }}</a>
+                </td>
+                <td>{{ sys.provider.as_deref().unwrap_or("-") }}</td>
+                <td>{{ sys.department.as_deref().unwrap_or("-") }}</td>
+                <td>
+                    <span class="badge {{ sys.risk_css_class() }}">{{ sys.risk_label() }}</span>
+                </td>
+                <td>{{ sys.status_label() }}</td>
+                <td class="cell-num">{{ sys.updated_at|truncate(10) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

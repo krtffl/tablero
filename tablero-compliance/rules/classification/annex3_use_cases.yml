@@ -1,0 +1,112 @@
+id: annex3_use_cases
+name: "Casos de uso de alto riesgo (Anexo III)"
+version: "2026.1"
+nodes:
+  - type: question
+    id: q1
+    text: "¿El sistema se utiliza para identificación biométrica remota (no en tiempo real) o categorización biométrica de personas, o para reconocimiento de emociones?"
+    help: "Anexo III, punto 1 - Incluye sistemas de identificación biométrica remota diferida (post facto), sistemas de categorización biométrica y sistemas de reconocimiento de emociones no prohibidos por el Artículo 5."
+    options:
+      - label: "Sí"
+        next: hr_biometric
+      - label: "No"
+        next: q2
+  - type: question
+    id: q2
+    text: "¿El sistema se utiliza como componente de seguridad en la gestión y operación de infraestructuras digitales críticas, tráfico rodado, o suministro de agua, gas, calefacción o electricidad?"
+    help: "Anexo III, punto 2 - Infraestructuras críticas cuya avería o mal funcionamiento puede poner en riesgo la vida y salud de las personas."
+    options:
+      - label: "Sí"
+        next: hr_infrastructure
+      - label: "No"
+        next: q3
+  - type: question
+    id: q3
+    text: "¿El sistema se utiliza para determinar el acceso, la admisión o la asignación de personas a instituciones educativas o de formación profesional, o para evaluar los resultados del aprendizaje?"
+    help: "Anexo III, punto 3 - Incluye sistemas de admisión, asignación de alumnos, evaluación automatizada, supervisión de exámenes y detección de comportamiento prohibido en exámenes."
+    options:
+      - label: "Sí"
+        next: hr_education
+      - label: "No"
+        next: q4
+  - type: question
+    id: q4
+    text: "¿El sistema se utiliza en el ámbito del empleo o la gestión de trabajadores? (Selección, contratación, evaluación, promoción, despido, asignación de tareas, monitorización del rendimiento)"
+    help: "Anexo III, punto 4 - Incluye publicación de ofertas dirigidas, filtrado de solicitudes, evaluación de candidatos, toma de decisiones sobre promoción o despido, y monitorización de trabajadores."
+    options:
+      - label: "Sí"
+        next: hr_employment
+      - label: "No"
+        next: q5
+  - type: question
+    id: q5
+    text: "¿El sistema se utiliza para evaluar la elegibilidad de personas para servicios y prestaciones públicas esenciales, o para conceder, reducir, revocar o reclamar dichos servicios?"
+    help: "Anexo III, punto 5 - Incluye servicios públicos esenciales (sanidad, educación, vivienda), evaluación de solvencia crediticia (excepto detección de fraude), evaluación de riesgos en seguros de vida y salud, y clasificación de llamadas de emergencia."
+    options:
+      - label: "Sí"
+        next: hr_essential
+      - label: "No"
+        next: q6
+  - type: question
+    id: q6
+    text: "¿El sistema se utiliza por las autoridades de aplicación de la ley o en su nombre para evaluaciones de riesgo individual, polígrafos, evaluación de pruebas, predicción de delitos o perfilado?"
+    help: "Anexo III, punto 6 - Incluye evaluación de riesgo de ser víctima, polígrafos, detección de deepfakes como prueba, evaluación de fiabilidad de pruebas, y perfilado en investigaciones criminales."
+    options:
+      - label: "Sí"
+        next: hr_law_enforcement
+      - label: "No"
+        next: q7
+  - type: question
+    id: q7
+    text: "¿El sistema se utiliza por autoridades competentes en materia de migración, asilo y control de fronteras para evaluaciones de riesgo, verificación de documentos, o examen de solicitudes?"
+    help: "Anexo III, punto 7 - Incluye polígrafos en frontera, evaluación de riesgo de seguridad/migración irregular/sanitario, verificación de autenticidad de documentos de viaje, y examen de solicitudes de asilo/visado/residencia."
+    options:
+      - label: "Sí"
+        next: hr_migration
+      - label: "No"
+        next: q8
+  - type: question
+    id: q8
+    text: "¿El sistema se utiliza en la administración de justicia o procesos democráticos para interpretar hechos/leyes, aplicar la ley a hechos concretos, o para influir en resultados electorales?"
+    help: "Anexo III, punto 8 - Incluye asistencia en investigación de hechos y leyes, aplicación del derecho, y cualquier sistema destinado a influir en el resultado de elecciones o referendos, o en el comportamiento electoral."
+    options:
+      - label: "Sí"
+        next: hr_justice
+      - label: "No"
+        next: not_annex3
+  - type: result
+    id: hr_biometric
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 1: sistemas de identificación biométrica remota, categorización biométrica o reconocimiento de emociones."
+  - type: result
+    id: hr_infrastructure
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 2: componente de seguridad en la gestión de infraestructuras críticas."
+  - type: result
+    id: hr_education
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 3: uso en educación y formación profesional para acceso, admisión, evaluación o supervisión."
+  - type: result
+    id: hr_employment
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 4: uso en empleo y gestión de trabajadores para contratación, evaluación, promoción o monitorización."
+  - type: result
+    id: hr_essential
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 5: uso para acceso a servicios y prestaciones públicas esenciales, evaluación crediticia o clasificación en seguros."
+  - type: result
+    id: hr_law_enforcement
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 6: uso por autoridades de aplicación de la ley para evaluaciones de riesgo, polígrafos, perfilado o predicción."
+  - type: result
+    id: hr_migration
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 7: uso por autoridades de migración y control de fronteras para evaluaciones y verificación."
+  - type: result
+    id: hr_justice
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Anexo III, punto 8: uso en administración de justicia o procesos democráticos."
+  - type: result
+    id: not_annex3
+    classification: not_high_risk
+    explanation: "El sistema NO corresponde a ninguno de los casos de uso de alto riesgo enumerados en el Anexo III. Evalúe si tiene obligaciones de transparencia como sistema de riesgo limitado."

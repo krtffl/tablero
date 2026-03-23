@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 tablero-core = { path = "../tablero-core" }
+tablero-compliance = { path = "../tablero-compliance", optional = true }
 askama = "0.15"
 axum = "0.8"
 axum-extra = { version = "0.10", features = ["cookie"] }
@@ -29,7 +30,7 @@ governor = "0.10"
 
 [features]
 default = []
-compliance = ["tablero-core/compliance"]
+compliance = ["tablero-core/compliance", "dep:tablero-compliance"]
 
 [lints]
 workspace = true

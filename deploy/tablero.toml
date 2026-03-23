@@ -1,0 +1,31 @@
+# tablero managed cloud configuration
+# This config is used with docker-compose.yml for production deployment.
+
+[server]
+host = "0.0.0.0"
+port = 8080
+base_url = "https://analytics.tablero.es"
+
+[database]
+sqlite_path = "/data/tablero.sqlite"
+duckdb_path = "/data/tablero.duckdb"
+
+[privacy]
+salt_rotation_hours = 24
+session_timeout_minutes = 30
+strip_query_params = true
+respect_dnt = true
+
+[rate_limit]
+per_site_events_per_second = 100
+global_events_per_second = 10000
+burst_multiplier = 2
+
+# Uncomment and configure for GeoIP support:
+# [geoip]
+# database_path = "/data/GeoLite2-City.mmdb"
+
+[cloud]
+multi_tenant = true
+registration_enabled = true
+max_sites_per_account = 50

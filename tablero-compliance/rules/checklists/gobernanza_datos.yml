@@ -1,0 +1,61 @@
+id: gobernanza_datos
+name: "Gobernanza de datos y calidad (Artículo 10)"
+description: "Verificación del cumplimiento de los requisitos de gobernanza de datos para sistemas de IA de alto riesgo según el Artículo 10 del Reglamento de IA de la UE."
+sections:
+  - id: practicas_gobernanza
+    title: "Prácticas de gobernanza de datos"
+    items:
+      - id: gd_01
+        text: "¿Se han documentado las decisiones de diseño pertinentes y los procesos de recogida de datos, incluyendo el origen de los datos y su finalidad original?"
+        input_type: "yes_no"
+        required: true
+      - id: gd_02
+        text: "¿Se han identificado y documentado las suposiciones y limitaciones de los conjuntos de datos utilizados?"
+        input_type: "yes_no"
+        required: true
+      - id: gd_03
+        text: "¿Se ha evaluado la disponibilidad, cantidad y adecuación de los conjuntos de datos necesarios para el sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: gd_04
+        text: "¿Se han establecido procedimientos para examinar posibles sesgos en los datos que puedan afectar a la salud, seguridad o derechos fundamentales?"
+        input_type: "yes_no"
+        required: true
+      - id: gd_05
+        text: "¿Se han identificado y subsanado las posibles lagunas o deficiencias en los datos que pudieran impedir el cumplimiento del Reglamento?"
+        input_type: "yes_no"
+        required: true
+  - id: calidad_datos
+    title: "Criterios de calidad de datos"
+    items:
+      - id: cd_01
+        text: "¿Los conjuntos de datos de entrenamiento, validación y prueba son pertinentes, suficientemente representativos y, en la medida de lo posible, están libres de errores?"
+        input_type: "yes_no"
+        required: true
+      - id: cd_02
+        text: "¿Los conjuntos de datos tienen las propiedades estadísticas adecuadas, incluyendo respecto a las personas o grupos sobre los que el sistema va a utilizarse?"
+        input_type: "yes_no"
+        required: true
+      - id: cd_03
+        text: "¿Se tienen en cuenta las características o elementos específicos del entorno geográfico, contextual, conductual o funcional donde se desplegará el sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: cd_04
+        text: "Describa los procedimientos de limpieza y validación de datos aplicados."
+        input_type: "text"
+        required: false
+  - id: datos_personales
+    title: "Tratamiento de datos personales"
+    items:
+      - id: dp_01
+        text: "¿Se ha realizado una evaluación de impacto en protección de datos (EIPD) cuando el tratamiento de datos personales es necesario para la detección y corrección de sesgos?"
+        input_type: "yes_no"
+        required: true
+      - id: dp_02
+        text: "¿Se aplican medidas técnicas y organizativas adecuadas para proteger los datos personales utilizados, incluyendo cifrado y pseudonimización?"
+        input_type: "yes_no"
+        required: true
+      - id: dp_03
+        text: "¿Se han establecido políticas de retención y eliminación de datos conformes al RGPD?"
+        input_type: "yes_no"
+        required: true

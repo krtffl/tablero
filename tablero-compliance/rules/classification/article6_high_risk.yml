@@ -1,0 +1,82 @@
+id: article6_high_risk
+name: "Sistemas de IA de alto riesgo (Artículo 6)"
+version: "2026.1"
+nodes:
+  - type: question
+    id: q1
+    text: "¿El sistema de IA está destinado a ser utilizado como componente de seguridad de un producto cubierto por la legislación de armonización de la UE listada en el Anexo I, o es en sí mismo dicho producto?"
+    help: "Artículo 6(1) - Incluye productos regulados como maquinaria, juguetes, embarcaciones de recreo, ascensores, equipos a presión, dispositivos médicos, aviación civil, vehículos, etc."
+    options:
+      - label: "Sí"
+        next: q1b
+      - label: "No"
+        next: q2
+  - type: question
+    id: q1b
+    text: "¿El producto que incorpora el sistema de IA debe someterse a una evaluación de conformidad por terceros según la legislación de armonización del Anexo I?"
+    help: "Si el producto requiere evaluación de conformidad por un organismo notificado (no solo autodeclaración), el sistema de IA se considera de alto riesgo."
+    options:
+      - label: "Sí"
+        next: high_risk_annex1
+      - label: "No"
+        next: not_high_risk
+  - type: question
+    id: q2
+    text: "¿El sistema de IA se utiliza en alguno de los ámbitos del Anexo III? (Identificación biométrica, gestión de infraestructuras críticas, educación, empleo, servicios esenciales, aplicación de la ley, migración, administración de justicia, procesos democráticos)"
+    help: "Artículo 6(2) - El Anexo III enumera los casos de uso específicos considerados de alto riesgo. Seleccione 'Sí' si el sistema encaja en alguna de estas categorías."
+    options:
+      - label: "Sí"
+        next: q3
+      - label: "No"
+        next: q4
+  - type: question
+    id: q3
+    text: "¿El sistema de IA presenta un riesgo significativo de perjuicio para la salud, la seguridad o los derechos fundamentales de las personas?"
+    help: "Artículo 6(3) - Incluso los sistemas del Anexo III no se consideran de alto riesgo si no presentan un riesgo significativo. Excepciones: sistemas que toman decisiones de perfilado de personas (siempre alto riesgo)."
+    options:
+      - label: "Sí"
+        next: high_risk_annex3
+      - label: "No"
+        next: q3b
+  - type: question
+    id: q3b
+    text: "¿El sistema de IA realiza perfilado de personas físicas según el Artículo 4(4) del RGPD?"
+    help: "Los sistemas del Anexo III que realizan perfilado de personas son SIEMPRE de alto riesgo, independientemente de la evaluación de riesgo significativo."
+    options:
+      - label: "Sí"
+        next: high_risk_profiling
+      - label: "No"
+        next: not_high_risk
+  - type: question
+    id: q4
+    text: "¿El sistema de IA interactúa directamente con personas físicas (chatbots, asistentes virtuales, generadores de contenido)?"
+    help: "Los sistemas que interactúan con personas pueden tener obligaciones de transparencia aunque no sean de alto riesgo."
+    options:
+      - label: "Sí"
+        next: limited_risk
+      - label: "No"
+        next: minimal_risk
+  - type: result
+    id: high_risk_annex1
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Artículo 6(1) por ser un componente de seguridad de un producto regulado por la legislación de armonización de la UE (Anexo I) que requiere evaluación de conformidad por terceros."
+  - type: result
+    id: high_risk_annex3
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO según el Artículo 6(2) por estar incluido en los casos de uso del Anexo III y presentar un riesgo significativo de perjuicio para la salud, seguridad o derechos fundamentales."
+  - type: result
+    id: high_risk_profiling
+    classification: high_risk
+    explanation: "El sistema es de ALTO RIESGO porque, estando incluido en el Anexo III, realiza perfilado de personas físicas, lo cual es siempre considerado de alto riesgo independientemente de otras consideraciones."
+  - type: result
+    id: limited_risk
+    classification: limited_risk
+    explanation: "El sistema es de RIESGO LIMITADO. No se clasifica como alto riesgo, pero al interactuar directamente con personas, tiene obligaciones de transparencia: los usuarios deben ser informados de que interactúan con un sistema de IA."
+  - type: result
+    id: not_high_risk
+    classification: not_high_risk
+    explanation: "El sistema NO se clasifica como de alto riesgo según el Artículo 6. Puede tener obligaciones de transparencia si interactúa con personas o genera contenido sintético."
+  - type: result
+    id: minimal_risk
+    classification: minimal_risk
+    explanation: "El sistema es de RIESGO MÍNIMO. No requiere obligaciones específicas bajo el Reglamento de IA, aunque se recomienda seguir códigos de conducta voluntarios."

@@ -1,0 +1,73 @@
+id: registro_conformidad
+name: "Registro, trazabilidad y evaluación de conformidad (Artículos 12, 16 y 43)"
+description: "Verificación de los requisitos de registro automático, trazabilidad y evaluación de conformidad para sistemas de IA de alto riesgo."
+sections:
+  - id: registros_automaticos
+    title: "Registros automáticos (Artículo 12)"
+    items:
+      - id: ra_01
+        text: "¿El sistema incorpora capacidades de registro automático (logs) durante todo su período de funcionamiento?"
+        input_type: "yes_no"
+        required: true
+      - id: ra_02
+        text: "¿Los registros permiten la trazabilidad del funcionamiento del sistema a lo largo de su ciclo de vida, de forma adecuada a la finalidad del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: ra_03
+        text: "¿Los registros incluyen, como mínimo, el período de uso, la base de datos de referencia utilizada, los datos de entrada que han dado lugar a una coincidencia, y la identificación de las personas involucradas en la verificación de resultados?"
+        input_type: "yes_no"
+        required: true
+      - id: ra_04
+        text: "¿Los registros se conservan durante un período adecuado y proporcionado a la finalidad del sistema y conforme a la normativa aplicable?"
+        input_type: "yes_no"
+        required: true
+  - id: obligaciones_proveedor
+    title: "Obligaciones del proveedor (Artículo 16)"
+    items:
+      - id: op_01
+        text: "¿El proveedor garantiza que el sistema cumple con los requisitos del Capítulo III, Sección 2 del Reglamento?"
+        input_type: "yes_no"
+        required: true
+      - id: op_02
+        text: "¿Se ha establecido un sistema de gestión de calidad conforme al Artículo 17?"
+        input_type: "yes_no"
+        required: true
+      - id: op_03
+        text: "¿Se conserva la documentación técnica del sistema conforme al Artículo 11?"
+        input_type: "yes_no"
+        required: true
+      - id: op_04
+        text: "¿El proveedor ha registrado el sistema en la base de datos de la UE conforme al Artículo 49, antes de su comercialización?"
+        input_type: "yes_no"
+        required: true
+      - id: op_05
+        text: "¿Se aplica el marcado CE al sistema conforme a los requisitos del Artículo 48?"
+        input_type: "yes_no"
+        required: true
+      - id: op_06
+        text: "¿Se ha redactado la declaración de conformidad de la UE conforme al Artículo 47?"
+        input_type: "yes_no"
+        required: true
+  - id: evaluacion_conformidad
+    title: "Evaluación de conformidad (Artículo 43)"
+    items:
+      - id: ec_01
+        text: "¿Se ha determinado el procedimiento de evaluación de conformidad aplicable al sistema (autoevaluación o evaluación por terceros)?"
+        input_type: "yes_no"
+        required: true
+      - id: ec_02
+        text: "¿Se ha realizado la evaluación de conformidad antes de la primera comercialización o puesta en servicio del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: ec_03
+        text: "¿Se realiza una nueva evaluación de conformidad cuando se producen modificaciones sustanciales en el sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: ec_04
+        text: "Si aplica, ¿se ha contactado con un organismo notificado para la evaluación de conformidad por terceros?"
+        input_type: "yes_no"
+        required: false
+      - id: ec_05
+        text: "Indique el procedimiento de evaluación de conformidad seguido y la fecha de realización."
+        input_type: "text"
+        required: false

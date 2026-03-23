@@ -1,0 +1,75 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}Panel de cumplimiento - cumpleia{% endblock %}
+{% block header %}Panel de cumplimiento IA{% endblock %}
+
+{% block content %}
+<div class="stat-cards">
+    <div class="stat-card">
+        <span class="stat-label">Sistemas registrados</span>
+        <span class="stat-value">{{ data.total_systems }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Evaluaciones pendientes</span>
+        <span class="stat-value">{{ data.pending_assessments }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Alto riesgo</span>
+        <span class="stat-value">{% match data.by_risk.get("high_risk") %}{% when Some with (count) %}{{ count }}{% when None %}0{% endmatch %}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Prohibidos</span>
+        <span class="stat-value">{% match data.by_risk.get("prohibited") %}{% when Some with (count) %}{{ count }}{% when None %}0{% endmatch %}</span>
+    </div>
+</div>
+
+{% if data.total_systems == 0 %}
+<div class="empty-hero">
+    <h2>Bienvenido a cumpleia</h2>
+    <p>Comience registrando sus sistemas de IA para evaluar su cumplimiento con el Reglamento de IA de la UE.</p>
+    <a href="/compliance/inventory/new" class="btn-primary">Registrar primer sistema</a>
+</div>
+{% else %}
+<div class="tables-grid">
+    <div class="table-card full-width">
+        <h3>Progreso por sistema</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sistema</th>
+                    <th>Clasificaci&oacute;n</th>
+                    <th>Checklists completados</th>
+                    <th>Progreso medio</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for summary in data.checklist_summaries %}
+                <tr>
+                    <td class="cell-name">
+                        <a href="/compliance/inventory/{{ summary.system_id }}">{{ summary.system_name }}</a>
+                    </td>
+                    <td>
+                        {% match summary.risk_classification %}
+                        {% when Some with (rc) %}
+                        <span class="badge {% if rc == "prohibited" %}badge-danger{% elif rc == "high_risk" %}badge-warning{% elif rc == "limited_risk" %}badge-info{% elif rc == "minimal_risk" %}badge-success{% else %}badge-neutral{% endif %}">
+                            {% if rc == "prohibited" %}Prohibido{% elif rc == "high_risk" %}Alto riesgo{% elif rc == "limited_risk" %}Riesgo limitado{% elif rc == "minimal_risk" %}Riesgo m&iacute;nimo{% else %}{{ rc }}{% endif %}
+                        </span>
+                        {% when None %}
+                        <span class="badge badge-neutral">Sin clasificar</span>
+                        {% endmatch %}
+                    </td>
+                    <td class="cell-num">{{ summary.completed_checklists }} / {{ summary.total_checklists }}</td>
+                    <td class="cell-num">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ summary.avg_completion|fmt("{:.0}") }}%"></div>
+                            <span class="progress-text">{{ summary.avg_completion|fmt("{:.0}") }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

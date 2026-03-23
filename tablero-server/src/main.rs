@@ -50,6 +50,13 @@ async fn main() -> Result<()> {
     let duck = DuckDbPool::open(std::path::Path::new(&config.database.duckdb_path))?;
     let sqlite = SqlitePool::open(std::path::Path::new(&config.database.sqlite_path))?;
 
+    // Initialize compliance schema when feature is enabled
+    #[cfg(feature = "compliance")]
+    {
+        tablero_compliance::db::init_compliance_schema(sqlite.connection())?;
+        info!("compliance schema initialized");
+    }
+
     // Load registered domains from SQLite
     let domains = sqlite.get_all_domains()?;
     info!(count = domains.len(), "loaded registered domains");
@@ -89,6 +96,30 @@ async fn main() -> Result<()> {
         }
     });
 
+    // Load compliance rules and checklists when feature is enabled
+    #[cfg(feature = "compliance")]
+    let (compliance_trees, compliance_checklists) = {
+        let rules_dir = std::path::Path::new("tablero-compliance/rules/classification");
+        let checklists_dir = std::path::Path::new("tablero-compliance/rules/checklists");
+
+        let trees = tablero_compliance::rules::loader::load_trees_from_dir(rules_dir)
+            .unwrap_or_else(|e| {
+                warn!(error = %e, "failed to load compliance classification trees");
+                std::collections::HashMap::new()
+            });
+        info!(count = trees.len(), "loaded compliance classification trees");
+
+        let checklists =
+            tablero_compliance::checklist::definition::load_checklists_from_dir(checklists_dir)
+                .unwrap_or_else(|e| {
+                    warn!(error = %e, "failed to load compliance checklists");
+                    std::collections::HashMap::new()
+                });
+        info!(count = checklists.len(), "loaded compliance checklists");
+
+        (Some(Arc::new(trees)), Some(Arc::new(checklists)))
+    };
+
     let state = AppState {
         config: Arc::new(config),
         duck: Arc::new(Mutex::new(duck)),
@@ -97,6 +128,10 @@ async fn main() -> Result<()> {
         sessions,
         registered_domains: Arc::new(domains),
         geo_reader,
+        #[cfg(feature = "compliance")]
+        compliance_trees,
+        #[cfg(feature = "compliance")]
+        compliance_checklists,
     };
 
     // --- Background task: salt rotation ---
@@ -189,7 +224,8 @@ async fn main() -> Result<()> {
             middleware::auth::require_auth,
         ));
 
-    let app = Router::new()
+    #[allow(unused_mut)]
+    let mut app = Router::new()
         // Ingestion
         .route("/api/event", post(routes::ingest::handle_event))
         // Tracking snippet
@@ -211,10 +247,15 @@ async fn main() -> Result<()> {
         .route("/login", get(routes::dashboard::login_page))
         .route("/register", get(routes::dashboard::register_page))
         // Dashboard (auth-protected)
-        .merge(dashboard_routes)
-        // P7 cumpleia: compliance routes merged here when feature is enabled
-        // #[cfg(feature = "compliance")]
-        // .merge(routes::compliance::router(state.clone()))
+        .merge(dashboard_routes);
+
+    // P7 cumpleia: merge compliance routes when feature is enabled
+    #[cfg(feature = "compliance")]
+    {
+        app = app.merge(routes::compliance::compliance::router());
+    }
+
+    let app = app
         // Static files
         .nest_service(
             "/static",

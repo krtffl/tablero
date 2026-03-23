@@ -1,0 +1,65 @@
+id: transparencia_informacion
+name: "Transparencia e información a los usuarios (Artículos 13 y 50)"
+description: "Verificación del cumplimiento de las obligaciones de transparencia para proveedores y responsables del despliegue de sistemas de IA según los Artículos 13 y 50 del Reglamento."
+sections:
+  - id: instrucciones_uso
+    title: "Instrucciones de uso (Artículo 13)"
+    items:
+      - id: ti_01
+        text: "¿Se proporcionan instrucciones de uso claras, comprensibles y adecuadas que incluyan la identidad del proveedor y sus datos de contacto?"
+        input_type: "yes_no"
+        required: true
+      - id: ti_02
+        text: "¿Las instrucciones describen las características, capacidades y limitaciones del rendimiento del sistema, incluyendo su finalidad prevista?"
+        input_type: "yes_no"
+        required: true
+      - id: ti_03
+        text: "¿Se indica el nivel de precisión, robustez y ciberseguridad del sistema, así como las métricas utilizadas para medirlos?"
+        input_type: "yes_no"
+        required: true
+      - id: ti_04
+        text: "¿Se documentan los riesgos conocidos o previsibles para la salud, seguridad o derechos fundamentales, incluyendo los riesgos residuales tras las medidas de mitigación?"
+        input_type: "yes_no"
+        required: true
+      - id: ti_05
+        text: "¿Se especifican las medidas de supervisión humana, incluyendo las acciones que el supervisor puede tomar para interpretar los resultados o intervenir?"
+        input_type: "yes_no"
+        required: true
+      - id: ti_06
+        text: "¿Se describe la vida útil esperada del sistema y las medidas de mantenimiento necesarias para garantizar su correcto funcionamiento?"
+        input_type: "yes_no"
+        required: true
+  - id: transparencia_general
+    title: "Obligaciones de transparencia (Artículo 50)"
+    items:
+      - id: tg_01
+        text: "¿Se informa a las personas de que están interactuando con un sistema de IA, antes o al inicio de la interacción?"
+        input_type: "yes_no"
+        required: true
+      - id: tg_02
+        text: "Si el sistema genera contenido sintético (deepfakes, texto, audio, imagen, vídeo), ¿se marca dicho contenido de forma detectable por máquina como generado por IA?"
+        input_type: "yes_no"
+        required: true
+      - id: tg_03
+        text: "¿Se informa a las personas afectadas cuando se utiliza un sistema de reconocimiento de emociones o de categorización biométrica?"
+        input_type: "yes_no"
+        required: true
+      - id: tg_04
+        text: "Describa el mecanismo utilizado para informar a los usuarios sobre la naturaleza de IA del sistema."
+        input_type: "text"
+        required: false
+  - id: documentacion_tecnica
+    title: "Documentación técnica"
+    items:
+      - id: dt_01
+        text: "¿Se mantiene documentación técnica actualizada que demuestre el cumplimiento del Reglamento antes de la comercialización?"
+        input_type: "yes_no"
+        required: true
+      - id: dt_02
+        text: "¿La documentación técnica incluye una descripción general del sistema, sus elementos y su proceso de desarrollo?"
+        input_type: "yes_no"
+        required: true
+      - id: dt_03
+        text: "¿Se documenta información detallada sobre la monitorización, funcionamiento y control del sistema?"
+        input_type: "yes_no"
+        required: true

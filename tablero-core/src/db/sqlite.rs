@@ -13,6 +13,15 @@ pub struct SqlitePool {
 }
 
 impl SqlitePool {
+    /// Get a reference to the underlying SQLite connection.
+    ///
+    /// Useful for modules that need direct access to the connection
+    /// (e.g., the compliance module).
+    #[must_use]
+    pub fn connection(&self) -> &Connection {
+        &self.conn
+    }
+
     /// Open (or create) a SQLite database at the given path and run
     /// schema migrations.
     ///
@@ -40,48 +49,46 @@ impl SqlitePool {
     }
 
     /// Run schema migrations.
+    ///
+    /// Migrations are embedded at compile time from `migrations/sqlite/`.
+    /// Each migration is applied once and tracked in the `_migrations` table.
     fn init(&self) -> Result<(), TableroError> {
+        // Embedded migrations (compile-time)
+        const MIGRATION_001: &str = include_str!("../../../migrations/sqlite/001_initial.sql");
+
+        let migrations: &[(&str, &str)] = &[
+            ("001_initial", MIGRATION_001),
+        ];
+
+        // Ensure migration tracking table exists
         self.conn.execute_batch(
-            "CREATE TABLE IF NOT EXISTS accounts (
+            "CREATE TABLE IF NOT EXISTS _migrations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-            );
-
-            CREATE TABLE IF NOT EXISTS sites (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                account_id INTEGER NOT NULL REFERENCES accounts(id),
-                domain TEXT NOT NULL UNIQUE,
-                timezone TEXT NOT NULL DEFAULT 'UTC',
-                public INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-            );
-
-            CREATE TABLE IF NOT EXISTS daily_salts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                salt TEXT NOT NULL,
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-                expires_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS sessions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                account_id INTEGER NOT NULL REFERENCES accounts(id),
-                token TEXT NOT NULL UNIQUE,
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-                expires_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS goal_definitions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                site_id INTEGER NOT NULL REFERENCES sites(id),
-                name TEXT NOT NULL,
-                goal_type TEXT NOT NULL DEFAULT 'event',
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-                UNIQUE(site_id, name)
+                name TEXT NOT NULL UNIQUE,
+                applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
             );",
         )?;
+
+        for (name, sql) in migrations {
+            let already_applied: bool = self
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM _migrations WHERE name = ?1",
+                    rusqlite::params![name],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap_or(0)
+                > 0;
+
+            if !already_applied {
+                self.conn.execute_batch(sql)?;
+                self.conn.execute(
+                    "INSERT INTO _migrations (name) VALUES (?1)",
+                    rusqlite::params![name],
+                )?;
+                tracing::info!(migration = name, "applied SQLite migration");
+            }
+        }
 
         Ok(())
     }

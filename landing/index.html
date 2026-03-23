@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tablero — Analítica web privada para empresas españolas</title>
+  <meta name="description" content="Analítica web sin cookies, sin datos personales, cumplimiento AEPD/RGPD por diseño. En español. Autoalojable.">
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-dark: #3730A3;
+      --bg: #FAFAFA;
+      --card-bg: #FFFFFF;
+      --text: #1F2937;
+      --text-light: #6B7280;
+      --border: #E5E7EB;
+      --green: #059669;
+      --red: #DC2626;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 80px 0 60px; text-align: center; }
+    .hero h1 { font-size: 2.8rem; margin-bottom: 16px; font-weight: 800; }
+    .hero p { font-size: 1.25rem; opacity: 0.9; max-width: 600px; margin: 0 auto 32px; }
+    .hero .badges { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+    .badge { background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 20px; font-size: 0.9rem; }
+    .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 14px 32px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; text-decoration: none; transition: transform 0.2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-white { background: white; color: var(--primary); }
+    .btn-outline { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); }
+
+    /* Features */
+    .features { padding: 80px 0; }
+    .features h2 { text-align: center; font-size: 2rem; margin-bottom: 48px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+    .feature-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 32px; }
+    .feature-card h3 { font-size: 1.2rem; margin-bottom: 8px; color: var(--primary); }
+    .feature-card p { color: var(--text-light); }
+
+    /* Comparison */
+    .comparison { padding: 80px 0; background: white; }
+    .comparison h2 { text-align: center; font-size: 2rem; margin-bottom: 48px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 600; }
+    .check { color: var(--green); font-weight: bold; }
+    .cross { color: var(--red); font-weight: bold; }
+
+    /* Pricing */
+    .pricing { padding: 80px 0; }
+    .pricing h2 { text-align: center; font-size: 2rem; margin-bottom: 48px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .price-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; }
+    .price-card.featured { border-color: var(--primary); box-shadow: 0 4px 24px rgba(79,70,229,0.15); }
+    .price { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+    .price span { font-size: 1rem; color: var(--text-light); font-weight: 400; }
+    .price-card h3 { margin: 16px 0 8px; }
+    .price-card ul { list-style: none; text-align: left; margin-top: 16px; }
+    .price-card li { padding: 4px 0; color: var(--text-light); }
+    .price-card li::before { content: "✓ "; color: var(--green); font-weight: bold; }
+
+    /* Install */
+    .install { padding: 80px 0; background: white; }
+    .install h2 { text-align: center; font-size: 2rem; margin-bottom: 32px; }
+    .install-steps { max-width: 700px; margin: 0 auto; }
+    .step { margin-bottom: 24px; }
+    .step h3 { margin-bottom: 8px; }
+    pre { background: #1F2937; color: #E5E7EB; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 0.9rem; }
+    code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+    /* Footer */
+    footer { background: var(--text); color: var(--text-light); padding: 40px 0; text-align: center; }
+    footer a { color: white; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .hero p { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="container">
+    <h1>tablero</h1>
+    <p>Analítica web privada, en español, sin cookies. Cumplimiento AEPD/RGPD por diseño.</p>
+    <div class="badges">
+      <span class="badge">Sin cookies</span>
+      <span class="badge">AEPD/RGPD</span>
+      <span class="badge">Autoalojable</span>
+      <span class="badge">Código abierto</span>
+    </div>
+    <div class="cta-group">
+      <a href="#instalar" class="btn btn-white">Instalar gratis</a>
+      <a href="https://github.com/krtffl/tablero" class="btn btn-outline">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <h2>Todo lo que necesitas. Nada que no necesites.</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>Sin cookies, sin banner</h3>
+        <p>tablero no usa cookies ni almacena datos personales. No necesitas banner de consentimiento. Cumple el RGPD sin esfuerzo.</p>
+      </div>
+      <div class="feature-card">
+        <h3>100% en español</h3>
+        <p>Panel de control, documentación, mensajes de error y soporte. Todo en español, diseñado para pymes españolas.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Panel en tiempo real</h3>
+        <p>Visitantes activos, páginas vistas, referrers, UTMs, objetivos y embudos de conversión. Todo en una interfaz limpia.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Autoalojable</h3>
+        <p>Un solo binario. Sin dependencias externas. Tus datos en tu servidor, dentro de la UE. Docker disponible.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Rendimiento extremo</h3>
+        <p>Escrito en Rust. Soporta más de 10.000 eventos por segundo. Tu analítica no ralentiza tu web.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Kit Digital elegible</h3>
+        <p>tablero cumple los requisitos para ser subvencionado a través del programa Kit Digital del Gobierno de España.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="comparison">
+  <div class="container">
+    <h2>tablero vs. la competencia</h2>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>tablero</th>
+          <th>Google Analytics</th>
+          <th>Plausible</th>
+          <th>Matomo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Interfaz en español</td>
+          <td class="check">Completa</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+          <td>Parcial</td>
+        </tr>
+        <tr>
+          <td>Sin cookies</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+        </tr>
+        <tr>
+          <td>Autoalojable</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+          <td class="check">Si</td>
+          <td class="check">Si</td>
+        </tr>
+        <tr>
+          <td>AEPD sin banner</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+          <td class="check">Si</td>
+          <td class="cross">No</td>
+        </tr>
+        <tr>
+          <td>Kit Digital</td>
+          <td class="check">Elegible</td>
+          <td class="cross">No</td>
+          <td class="cross">No</td>
+          <td class="cross">No</td>
+        </tr>
+        <tr>
+          <td>Datos en la UE</td>
+          <td class="check">Si (tu servidor)</td>
+          <td class="cross">No</td>
+          <td>Opcional</td>
+          <td class="check">Si</td>
+        </tr>
+        <tr>
+          <td>Precio</td>
+          <td><strong>Gratis - 49 EUR/mes</strong></td>
+          <td>Gratis (tus datos)</td>
+          <td>$9-99/mes</td>
+          <td>Gratis - $35+/mes</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="pricing" id="precios">
+  <div class="container">
+    <h2>Precios transparentes</h2>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price">0<span> EUR/mes</span></div>
+        <h3>Gratis</h3>
+        <ul>
+          <li>1 sitio web</li>
+          <li>10.000 visitas/mes</li>
+          <li>Panel completo</li>
+          <li>Sin cookies</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div class="price">9<span> EUR/mes</span></div>
+        <h3>Starter</h3>
+        <ul>
+          <li>3 sitios web</li>
+          <li>100.000 visitas/mes</li>
+          <li>Objetivos y embudos</li>
+          <li>Soporte por email</li>
+        </ul>
+      </div>
+      <div class="price-card featured">
+        <div class="price">19<span> EUR/mes</span></div>
+        <h3>Pro</h3>
+        <ul>
+          <li>10 sitios web</li>
+          <li>500.000 visitas/mes</li>
+          <li>Widget embebible</li>
+          <li>Soporte prioritario</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div class="price">29<span> EUR/mes</span></div>
+        <h3>Autoalojado</h3>
+        <ul>
+          <li>Sitios ilimitados</li>
+          <li>Visitas ilimitadas</li>
+          <li>Tu infraestructura</li>
+          <li>Actualizaciones</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="instalar">
+  <div class="container">
+    <h2>Instalación en 3 pasos</h2>
+    <div class="install-steps">
+      <div class="step">
+        <h3>1. Descarga e inicia</h3>
+        <pre><code># Con Docker (recomendado)
+docker run -d -p 8080:8080 -v tablero-data:/data krtffl/tablero
+
+# O con cargo
+cargo install tablero
+tablero --config tablero.toml</code></pre>
+      </div>
+      <div class="step">
+        <h3>2. Registra tu sitio</h3>
+        <p>Accede al panel en <code>http://localhost:8080</code>, crea una cuenta y registra tu dominio.</p>
+      </div>
+      <div class="step">
+        <h3>3. Añade el snippet</h3>
+        <pre><code>&lt;script defer src="https://tu-tablero.ejemplo.es/js/tablero.js"
+        data-domain="tu-web.es"&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>tablero es software de <a href="https://github.com/krtffl/tablero">código abierto</a> (AGPL-3.0).</p>
+    <p style="margin-top: 8px; font-size: 0.9rem;">Hecho en España. Tus datos, en tu servidor.</p>
+  </div>
+</footer>
+
+</body>
+</html>

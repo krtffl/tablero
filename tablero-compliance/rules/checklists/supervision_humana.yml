@@ -1,0 +1,61 @@
+id: supervision_humana
+name: "Supervisión humana (Artículo 14)"
+description: "Verificación de los mecanismos de supervisión humana requeridos para sistemas de IA de alto riesgo, garantizando que las personas puedan supervisar, interpretar e intervenir eficazmente."
+sections:
+  - id: diseno_supervision
+    title: "Diseño de la supervisión humana"
+    items:
+      - id: sh_01
+        text: "¿El sistema está diseñado para poder ser supervisado eficazmente por personas físicas durante su período de utilización?"
+        input_type: "yes_no"
+        required: true
+      - id: sh_02
+        text: "¿Se incluyen herramientas de interfaz adecuadas que permitan al supervisor interpretar correctamente los resultados del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: sh_03
+        text: "¿El supervisor puede decidir no utilizar el sistema, anular o revertir sus resultados en cualquier situación?"
+        input_type: "yes_no"
+        required: true
+      - id: sh_04
+        text: "¿El sistema permite al supervisor intervenir en su funcionamiento o interrumpirlo mediante un botón de parada o procedimiento equivalente?"
+        input_type: "yes_no"
+        required: true
+  - id: capacitacion
+    title: "Capacitación y competencia del supervisor"
+    items:
+      - id: cap_01
+        text: "¿Se han identificado las personas o grupos de personas responsables de la supervisión humana del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: cap_02
+        text: "¿Los supervisores tienen la formación y competencia necesarias para comprender las capacidades y limitaciones del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: cap_03
+        text: "¿Los supervisores son conscientes de la posible tendencia a confiar excesivamente en el sistema (sesgo de automatización)?"
+        input_type: "yes_no"
+        required: true
+      - id: cap_04
+        text: "Describa el programa de formación impartido a los supervisores del sistema."
+        input_type: "text"
+        required: false
+  - id: procedimientos
+    title: "Procedimientos operativos"
+    items:
+      - id: proc_01
+        text: "¿Existen procedimientos documentados para la escalación de incidentes detectados por el supervisor?"
+        input_type: "yes_no"
+        required: true
+      - id: proc_02
+        text: "¿Se registran las intervenciones del supervisor y las decisiones de anulación de resultados del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: proc_03
+        text: "¿Se realizan revisiones periódicas de la eficacia de la supervisión humana?"
+        input_type: "yes_no"
+        required: true
+      - id: proc_04
+        text: "¿El sistema identifica y comunica al supervisor las situaciones de baja confianza o fuera del ámbito previsto?"
+        input_type: "yes_no"
+        required: true

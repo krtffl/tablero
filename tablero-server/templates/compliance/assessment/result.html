@@ -1,0 +1,27 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}Resultado - {{ system.name }} - cumpleia{% endblock %}
+{% block header %}Resultado de la evaluación{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card">
+        <div class="result-header">
+            <span class="badge {% if classification == "prohibited" %}badge-danger{% elif classification == "high_risk" %}badge-warning{% elif classification == "limited_risk" %}badge-info{% elif classification == "minimal_risk" %}badge-success{% else %}badge-neutral{% endif %} badge-lg">
+                {{ classification_label }}
+            </span>
+        </div>
+
+        <h2>{{ system.name }}</h2>
+
+        <div class="result-explanation">
+            <p>{{ explanation }}</p>
+        </div>
+
+        <div class="result-actions">
+            <a href="/compliance/inventory/{{ system.id }}" class="btn-primary">Volver al sistema</a>
+            <a href="/compliance/inventory" class="btn-secondary">Ver inventario</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

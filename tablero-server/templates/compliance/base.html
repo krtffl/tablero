@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}cumpleia - tablero{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/compliance.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <a href="/compliance" class="logo">cumpleia</a>
+            <div class="nav-links">
+                <a href="/compliance"{% if active == "dashboard" %} class="active"{% endif %}>Panel</a>
+                <a href="/compliance/inventory"{% if active == "inventory" %} class="active"{% endif %}>Inventario IA</a>
+            </div>
+            <div class="nav-links nav-secondary">
+                <span class="nav-divider"></span>
+                <a href="/dashboard/1" class="nav-back">&larr; tablero</a>
+            </div>
+            <a href="/logout" class="logout-link">Salir</a>
+        </nav>
+        <main>
+            <header class="top-bar">
+                <h1 class="site-name">{% block header %}Cumplimiento IA{% endblock %}</h1>
+            </header>
+            <section class="content">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

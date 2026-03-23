@@ -1,0 +1,46 @@
+{% extends "compliance/base.html" %}
+
+{% block title %}Editar {{ system.name }} - cumpleia{% endblock %}
+{% block header %}Editar sistema de IA{% endblock %}
+
+{% block content %}
+{% if error.is_some() %}
+<div class="alert alert-error">{{ error.as_deref().unwrap_or("") }}</div>
+{% endif %}
+
+<div class="form-card">
+    <form method="POST" action="/compliance/inventory/{{ system.id }}/edit" class="compliance-form">
+        <div class="form-group">
+            <label for="name">Nombre del sistema *</label>
+            <input type="text" id="name" name="name" required value="{{ system.name }}">
+        </div>
+
+        <div class="form-group">
+            <label for="provider">Proveedor</label>
+            <input type="text" id="provider" name="provider"
+                   value="{{ system.provider.as_deref().unwrap_or("") }}">
+        </div>
+
+        <div class="form-group">
+            <label for="purpose">Finalidad / Prop&oacute;sito *</label>
+            <textarea id="purpose" name="purpose" rows="3" required>{{ system.purpose }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="department">Departamento</label>
+            <input type="text" id="department" name="department"
+                   value="{{ system.department.as_deref().unwrap_or("") }}">
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notas adicionales</label>
+            <textarea id="notes" name="notes" rows="2">{{ system.notes.as_deref().unwrap_or("") }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="/compliance/inventory/{{ system.id }}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

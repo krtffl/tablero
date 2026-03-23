@@ -1,5 +1,5 @@
 [workspace]
-members = ["tablero-core", "tablero-server", "tablero-widget"]
+members = ["tablero-core", "tablero-server", "tablero-widget", "tablero-compliance"]
 resolver = "3"
 
 [workspace.package]

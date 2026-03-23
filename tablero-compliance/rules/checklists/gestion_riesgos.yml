@@ -1,0 +1,76 @@
+id: gestion_riesgos
+name: "Sistema de gestión de riesgos (Artículo 9)"
+description: "Verificación de la implementación de un sistema de gestión de riesgos continuo para sistemas de IA de alto riesgo, según los requisitos del Artículo 9 del Reglamento."
+sections:
+  - id: identificacion
+    title: "Identificación y análisis de riesgos"
+    items:
+      - id: gr_01
+        text: "¿Se ha establecido, implantado, documentado y mantenido un sistema de gestión de riesgos como un proceso iterativo continuo durante todo el ciclo de vida del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: gr_02
+        text: "¿Se han identificado y analizado los riesgos conocidos y razonablemente previsibles para la salud, seguridad o derechos fundamentales cuando el sistema se utiliza conforme a su finalidad prevista?"
+        input_type: "yes_no"
+        required: true
+      - id: gr_03
+        text: "¿Se han identificado y analizado los riesgos derivados del uso indebido razonablemente previsible del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: gr_04
+        text: "¿Se han evaluado los riesgos que pueden surgir de la interacción del sistema con otros sistemas o con el entorno operativo?"
+        input_type: "yes_no"
+        required: true
+  - id: evaluacion
+    title: "Evaluación y estimación de riesgos"
+    items:
+      - id: ev_01
+        text: "¿Se han estimado y evaluado los riesgos considerando tanto la probabilidad de ocurrencia como la gravedad del perjuicio potencial?"
+        input_type: "yes_no"
+        required: true
+      - id: ev_02
+        text: "¿Se ha prestado especial atención a los riesgos que afectan a menores de edad y otros grupos vulnerables?"
+        input_type: "yes_no"
+        required: true
+      - id: ev_03
+        text: "¿Se ha evaluado el impacto potencial acumulativo cuando el sistema se utiliza junto con otros sistemas de IA o tecnologías?"
+        input_type: "yes_no"
+        required: true
+      - id: ev_04
+        text: "Describa la metodología de evaluación de riesgos utilizada (matriz de riesgos, análisis FMEA, etc.)."
+        input_type: "text"
+        required: false
+  - id: mitigacion
+    title: "Medidas de mitigación"
+    items:
+      - id: mit_01
+        text: "¿Se han adoptado medidas de gestión de riesgos adecuadas y específicas para eliminar o reducir los riesgos identificados?"
+        input_type: "yes_no"
+        required: true
+      - id: mit_02
+        text: "¿Se han realizado pruebas para identificar las medidas de gestión de riesgos más apropiadas y eficaces?"
+        input_type: "yes_no"
+        required: true
+      - id: mit_03
+        text: "¿Los riesgos residuales asociados a cada peligro, así como el riesgo residual global, se consideran aceptables?"
+        input_type: "yes_no"
+        required: true
+      - id: mit_04
+        text: "¿Se ha informado al responsable del despliegue sobre los riesgos residuales y las instrucciones de uso para minimizarlos?"
+        input_type: "yes_no"
+        required: true
+  - id: monitorizacion
+    title: "Monitorización continua"
+    items:
+      - id: mon_01
+        text: "¿Se ha establecido un proceso de monitorización posterior a la comercialización para identificar nuevos riesgos durante la operación del sistema?"
+        input_type: "yes_no"
+        required: true
+      - id: mon_02
+        text: "¿Se revisa y actualiza periódicamente el sistema de gestión de riesgos para incorporar nuevos datos y experiencias?"
+        input_type: "yes_no"
+        required: true
+      - id: mon_03
+        text: "¿Se documentan y comunican los incidentes graves y mal funcionamientos a las autoridades competentes según el Artículo 73?"
+        input_type: "yes_no"
+        required: true

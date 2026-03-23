@@ -1,0 +1,112 @@
+id: article5_prohibited
+name: "Prácticas de IA prohibidas (Artículo 5)"
+version: "2026.1"
+nodes:
+  - type: question
+    id: q1
+    text: "¿El sistema utiliza técnicas subliminales, manipulativas o engañosas para distorsionar el comportamiento de las personas, causando o pudiendo causar un perjuicio significativo?"
+    help: "Artículo 5(1)(a) - Incluye técnicas que operan sin que la persona sea consciente, o que aunque sean perceptibles, manipulan o engañan para influir en decisiones que causan perjuicio."
+    options:
+      - label: "Sí"
+        next: prohibited_subliminal
+      - label: "No"
+        next: q2
+  - type: question
+    id: q2
+    text: "¿El sistema explota vulnerabilidades de personas o grupos específicos por su edad, discapacidad o situación social o económica, con el objetivo de alterar materialmente su comportamiento de manera perjudicial?"
+    help: "Artículo 5(1)(b) - Protege a menores, personas con discapacidad y personas en situación de vulnerabilidad socioeconómica."
+    options:
+      - label: "Sí"
+        next: prohibited_exploitation
+      - label: "No"
+        next: q3
+  - type: question
+    id: q3
+    text: "¿El sistema evalúa o clasifica a personas físicas basándose en su comportamiento social o características personales, generando una puntuación social que conlleve un trato perjudicial desproporcionado?"
+    help: "Artículo 5(1)(c) - La puntuación social (social scoring) por parte de autoridades públicas o en su nombre está prohibida cuando conduce a un trato desfavorable injustificado."
+    options:
+      - label: "Sí"
+        next: prohibited_scoring
+      - label: "No"
+        next: q4
+  - type: question
+    id: q4
+    text: "¿El sistema realiza evaluaciones de riesgo de personas físicas para predecir la comisión de infracciones penales basándose únicamente en perfiles o rasgos de personalidad?"
+    help: "Artículo 5(1)(d) - Prohibido el uso predictivo policial basado exclusivamente en perfilado, salvo cuando complementa evaluaciones humanas basadas en hechos objetivos."
+    options:
+      - label: "Sí"
+        next: prohibited_predictive
+      - label: "No"
+        next: q5
+  - type: question
+    id: q5
+    text: "¿El sistema crea o amplía bases de datos de reconocimiento facial mediante la recopilación masiva no selectiva de imágenes faciales de Internet o grabaciones de CCTV?"
+    help: "Artículo 5(1)(e) - Prohibida la recopilación masiva e indiscriminada de imágenes faciales para crear bases de datos de identificación biométrica."
+    options:
+      - label: "Sí"
+        next: prohibited_facial
+      - label: "No"
+        next: q6
+  - type: question
+    id: q6
+    text: "¿El sistema infiere emociones de personas físicas en los ámbitos del lugar de trabajo o instituciones educativas, salvo por razones médicas o de seguridad?"
+    help: "Artículo 5(1)(f) - La inferencia de emociones en el trabajo y la educación está prohibida, con excepciones limitadas para uso médico o de seguridad."
+    options:
+      - label: "Sí"
+        next: prohibited_emotion
+      - label: "No"
+        next: q7
+  - type: question
+    id: q7
+    text: "¿El sistema realiza categorización biométrica para inferir la raza, opiniones políticas, afiliación sindical, creencias religiosas, vida sexual u orientación sexual de una persona?"
+    help: "Artículo 5(1)(g) - Prohibida la categorización biométrica basada en datos biométricos para deducir categorías sensibles, con excepciones limitadas para las fuerzas del orden."
+    options:
+      - label: "Sí"
+        next: prohibited_biometric
+      - label: "No"
+        next: q8
+  - type: question
+    id: q8
+    text: "¿El sistema utiliza identificación biométrica remota en tiempo real en espacios de acceso público con fines de aplicación de la ley, fuera de las excepciones estrictamente definidas?"
+    help: "Artículo 5(1)(h) - Prohibida con excepciones muy limitadas: búsqueda de víctimas de secuestro, prevención de amenazas terroristas inminentes, o localización de sospechosos de delitos graves específicos."
+    options:
+      - label: "Sí"
+        next: prohibited_realtime_bio
+      - label: "No"
+        next: not_prohibited
+  - type: result
+    id: prohibited_subliminal
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(a) del Reglamento de IA de la UE por uso de técnicas subliminales, manipulativas o engañosas que causan o pueden causar perjuicio significativo."
+  - type: result
+    id: prohibited_exploitation
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(b) por explotación de vulnerabilidades de grupos específicos (edad, discapacidad, situación social o económica)."
+  - type: result
+    id: prohibited_scoring
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(c) por constituir un sistema de puntuación social que conlleva trato perjudicial desproporcionado."
+  - type: result
+    id: prohibited_predictive
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(d) por realizar predicción de infracciones penales basándose únicamente en perfiles o rasgos de personalidad."
+  - type: result
+    id: prohibited_facial
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(e) por crear o ampliar bases de datos de reconocimiento facial mediante recopilación masiva no selectiva de imágenes."
+  - type: result
+    id: prohibited_emotion
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(f) por inferir emociones en el lugar de trabajo o instituciones educativas sin justificación médica o de seguridad."
+  - type: result
+    id: prohibited_biometric
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(g) por realizar categorización biométrica para inferir categorías sensibles protegidas."
+  - type: result
+    id: prohibited_realtime_bio
+    classification: prohibited
+    explanation: "El sistema está PROHIBIDO bajo el Artículo 5(1)(h) por utilizar identificación biométrica remota en tiempo real en espacios públicos fuera de las excepciones permitidas."
+  - type: result
+    id: not_prohibited
+    classification: not_prohibited
+    explanation: "El sistema NO está prohibido bajo el Artículo 5 del Reglamento de IA. Proceda a evaluar si es de alto riesgo según el Artículo 6 y el Anexo III."
