@@ -25,6 +25,11 @@ toml = { workspace = true }
 time = "0.3"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
+governor = "0.10"
+
+[features]
+default = []
+compliance = ["tablero-core/compliance"]
 
 [lints]
 workspace = true

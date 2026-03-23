@@ -8,7 +8,7 @@ use axum::routing::{get, post};
 use axum::Router;
 use clap::Parser;
 use tokio::sync::Mutex;
-use tracing::info;
+use tracing::{debug, info, warn};
 use tracing_subscriber::EnvFilter;
 
 use tablero_core::db::duckdb::DuckDbPool;
@@ -70,6 +70,50 @@ async fn main() -> Result<()> {
         sessions,
         registered_domains: Arc::new(domains),
     };
+
+    // --- Background task: salt rotation ---
+    {
+        let sqlite_for_salt = state.sqlite.clone();
+        let salt_hours = state.config.privacy.salt_rotation_hours;
+        // Ensure today's salt exists on startup
+        {
+            let db = sqlite_for_salt.lock().await;
+            if let Err(e) = db.get_or_create_today_salt(salt_hours) {
+                warn!(error = %e, "failed to initialize daily salt");
+            }
+        }
+        tokio::spawn(async move {
+            loop {
+                // Sleep until the salt rotation interval elapses
+                tokio::time::sleep(Duration::from_secs(u64::from(salt_hours) * 3600)).await;
+                let db = sqlite_for_salt.lock().await;
+                match db.get_or_create_today_salt(salt_hours) {
+                    Ok(_) => info!("daily_salt_rotated"),
+                    Err(e) => warn!(error = %e, "salt_rotation_failed"),
+                }
+            }
+        });
+    }
+
+    // --- Background task: session memory cleanup ---
+    {
+        let sessions_for_cleanup = state.sessions.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(300)); // 5 minutes
+            loop {
+                interval.tick().await;
+                let mut tracker = sessions_for_cleanup.lock().await;
+                tracker.cleanup_expired();
+                debug!(active_sessions = tracker.active_count(), "session_cleanup");
+            }
+        });
+    }
+
+    // --- Rate limiter for ingestion endpoint ---
+    let _rate_limiter = middleware::rate_limit::create_limiter(
+        state.config.rate_limit.per_site_events_per_second,
+        state.config.rate_limit.burst_multiplier,
+    );
 
     // Build router
     //
@@ -140,6 +184,9 @@ async fn main() -> Result<()> {
         .route("/register", get(routes::dashboard::register_page))
         // Dashboard (auth-protected)
         .merge(dashboard_routes)
+        // P7 cumpleia: compliance routes merged here when feature is enabled
+        // #[cfg(feature = "compliance")]
+        // .merge(routes::compliance::router(state.clone()))
         // Static files
         .nest_service(
             "/static",

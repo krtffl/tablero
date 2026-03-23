@@ -21,4 +21,6 @@ pub struct AppState {
     pub buffer: Arc<EventBuffer>,
     pub sessions: Arc<Mutex<SessionTracker>>,
     pub registered_domains: Arc<HashMap<String, i64>>,
+    // P7 cumpleia: compliance module fields will be added here
+    // behind #[cfg(feature = "compliance")] when P7 development begins.
 }

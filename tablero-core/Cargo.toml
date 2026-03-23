@@ -21,6 +21,10 @@ woothee = "0.13"
 url = "2"
 hex = "0.4"
 
+[features]
+default = []
+compliance = []
+
 [dev-dependencies]
 tokio = { workspace = true }
 

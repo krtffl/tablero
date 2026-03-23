@@ -297,6 +297,34 @@ impl SqlitePool {
         }
     }
 
+    /// Get the current salt, or create one if none exists or the current
+    /// one has expired.  Returns the salt string.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TableroError::Sqlite`] on DB error.
+    pub fn get_or_create_today_salt(
+        &self,
+        salt_rotation_hours: u32,
+    ) -> Result<String, TableroError> {
+        if let Some(existing) = self.get_current_salt()? {
+            return Ok(existing.salt);
+        }
+
+        // Generate a new random 32-byte hex salt
+        use rand::Rng;
+        let salt_bytes: [u8; 32] = rand::rng().random();
+        let salt_hex = hex::encode(salt_bytes);
+
+        let expires_at = chrono::Utc::now()
+            + chrono::Duration::hours(i64::from(salt_rotation_hours));
+        let expires_str = expires_at.format("%Y-%m-%dT%H:%M:%SZ").to_string();
+
+        self.create_salt(&salt_hex, &expires_str)?;
+        tracing::info!("daily_salt_created");
+        Ok(salt_hex)
+    }
+
     // --- Goal definitions ---
 
     /// Create a goal definition for a site.
