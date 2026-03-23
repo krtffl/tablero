@@ -20,6 +20,7 @@ rand = "0.9"
 woothee = "0.13"
 url = "2"
 hex = "0.4"
+maxminddb = "0.24"
 
 [features]
 default = []

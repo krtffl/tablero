@@ -13,6 +13,7 @@ use tracing_subscriber::EnvFilter;
 
 use tablero_core::db::duckdb::DuckDbPool;
 use tablero_core::db::sqlite::SqlitePool;
+use tablero_core::geo::GeoIpReader;
 use tablero_core::ingestion::buffer::EventBuffer;
 use tablero_core::session::SessionTracker;
 
@@ -62,6 +63,32 @@ async fn main() -> Result<()> {
         Duration::from_secs(u64::from(config.privacy.session_timeout_minutes) * 60);
     let sessions = Arc::new(Mutex::new(SessionTracker::new(session_timeout)));
 
+    // Initialize optional GeoIP reader
+    let geo_reader = config.geoip.as_ref().and_then(|geoip_config| {
+        let path = std::path::Path::new(&geoip_config.database_path);
+        if !path.exists() {
+            warn!(
+                path = %geoip_config.database_path,
+                "geoip database file not found, GeoIP enrichment disabled"
+            );
+            return None;
+        }
+        match GeoIpReader::open(path) {
+            Ok(reader) => {
+                info!(path = %geoip_config.database_path, "geoip database loaded");
+                Some(Arc::new(reader))
+            }
+            Err(e) => {
+                warn!(
+                    path = %geoip_config.database_path,
+                    error = %e,
+                    "failed to open geoip database, GeoIP enrichment disabled"
+                );
+                None
+            }
+        }
+    });
+
     let state = AppState {
         config: Arc::new(config),
         duck: Arc::new(Mutex::new(duck)),
@@ -69,6 +96,7 @@ async fn main() -> Result<()> {
         buffer,
         sessions,
         registered_domains: Arc::new(domains),
+        geo_reader,
     };
 
     // --- Background task: salt rotation ---

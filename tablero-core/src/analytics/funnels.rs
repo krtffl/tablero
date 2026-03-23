@@ -174,10 +174,12 @@ fn get_sequential_visitors(
         return Ok(vec![]);
     }
 
-    // Build a comma-separated list of quoted visitor hashes for the IN clause
-    let in_list: String = candidates
+    // Use parameterized list via DuckDB's list_value + UNNEST for defense-in-depth
+    // (avoids string interpolation for visitor hashes)
+    let placeholders: String = candidates
         .iter()
-        .map(|v| format!("'{}'", v.replace('\'', "''")))
+        .enumerate()
+        .map(|(i, _)| format!("?{}", i + 6))
         .collect::<Vec<_>>()
         .join(", ");
 
@@ -195,7 +197,7 @@ fn get_sequential_visitors(
            AND next_ev.timestamp >= ?2::TIMESTAMP
            AND next_ev.timestamp < ?3::TIMESTAMP
            AND next_ev.url_path = ?5
-           AND prev_ev.visitor_hash IN ({in_list})"
+           AND prev_ev.visitor_hash IN ({placeholders})"
     );
 
     let mut stmt = duck
@@ -203,11 +205,22 @@ fn get_sequential_visitors(
         .prepare(&sql)
         .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
+    // Build params: fixed params + candidate hashes
+    use duckdb::types::Value as DuckValue;
+    let mut params: Vec<DuckValue> = vec![
+        DuckValue::BigInt(site_id),
+        DuckValue::Text(from_str.to_owned()),
+        DuckValue::Text(to_str.to_owned()),
+        DuckValue::Text(prev_path.to_owned()),
+        DuckValue::Text(next_path.to_owned()),
+    ];
+    for c in candidates {
+        params.push(DuckValue::Text(c.clone()));
+    }
+
+    let param_refs: Vec<&dyn duckdb::ToSql> = params.iter().map(|v| v as &dyn duckdb::ToSql).collect();
     let visitors = stmt
-        .query_map(
-            duckdb::params![site_id, from_str, to_str, prev_path, next_path],
-            |row| row.get::<_, String>(0),
-        )
+        .query_map(&*param_refs, |row| row.get::<_, String>(0))
         .map_err(|e| TableroError::DuckDb(e.to_string()))?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| TableroError::DuckDb(e.to_string()))?;

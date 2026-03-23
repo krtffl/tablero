@@ -79,6 +79,11 @@ pub async fn handle_event(
     };
 
     // 8. Enrich: GeoIP, device, UTM, referrer
+    let country_code = state
+        .geo_reader
+        .as_ref()
+        .and_then(|reader| reader.lookup_country(&ip));
+
     let strip_query = state.config.privacy.strip_query_params;
     let processed = enrich::enrich_event(
         &raw,
@@ -86,7 +91,7 @@ pub async fn handle_event(
         visitor_hash,
         session_hash,
         user_agent,
-        None, // GeoIP lookup not wired yet
+        country_code,
         strip_query,
     );
 

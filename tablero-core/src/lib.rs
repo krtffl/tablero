@@ -5,5 +5,6 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod event;
+pub mod geo;
 pub mod ingestion;
 pub mod session;

@@ -6,6 +6,7 @@ use tokio::sync::Mutex;
 use tablero_core::config::Config;
 use tablero_core::db::duckdb::DuckDbPool;
 use tablero_core::db::sqlite::SqlitePool;
+use tablero_core::geo::GeoIpReader;
 use tablero_core::ingestion::buffer::EventBuffer;
 use tablero_core::session::SessionTracker;
 
@@ -21,6 +22,7 @@ pub struct AppState {
     pub buffer: Arc<EventBuffer>,
     pub sessions: Arc<Mutex<SessionTracker>>,
     pub registered_domains: Arc<HashMap<String, i64>>,
+    pub geo_reader: Option<Arc<GeoIpReader>>,
     // P7 cumpleia: compliance module fields will be added here
     // behind #[cfg(feature = "compliance")] when P7 development begins.
 }
