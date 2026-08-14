@@ -31,6 +31,9 @@ struct Cli {
     config: PathBuf,
 }
 
+// 187 lines against clippy's 100. main() is a flat startup sequence — config,
+// tracing, DB pools, router, background tasks, listener — read top to bottom.
+#[allow(clippy::too_many_lines)]
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
@@ -169,7 +172,7 @@ async fn main() -> Result<()> {
     {
         let sessions_for_cleanup = state.sessions.clone();
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(Duration::from_secs(300)); // 5 minutes
+            let mut interval = tokio::time::interval(Duration::from_mins(5));
             loop {
                 interval.tick().await;
                 let mut tracker = sessions_for_cleanup.lock().await;

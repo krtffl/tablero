@@ -29,6 +29,12 @@ pub fn create_limiter(events_per_second: u32, burst_multiplier: u32) -> Arc<Keye
 }
 
 /// Axum middleware that rate-limits requests by client IP.
+///
+/// NOT CURRENTLY WIRED UP. `main()` calls `create_limiter` but binds the result
+/// to `_rate_limiter` and never attaches this middleware to the router, so the
+/// server runs with no rate limiting at all. Suppressed rather than deleted
+/// because the intent is to attach it — see the tracking issue.
+#[allow(dead_code)]
 pub async fn rate_limit_middleware(
     ConnectInfo(addr): ConnectInfo<std::net::SocketAddr>,
     request: Request<Body>,
@@ -39,7 +45,7 @@ pub async fn rate_limit_middleware(
 
     if let Some(limiter) = limiter {
         match limiter.check_key(&addr.ip()) {
-            Ok(_) => {}
+            Ok(()) => {}
             Err(not_until) => {
                 let wait = not_until.wait_time_from(governor::clock::Clock::now(
                     &governor::clock::DefaultClock::default(),

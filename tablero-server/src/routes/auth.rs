@@ -23,6 +23,8 @@ pub struct LoginForm {
 pub struct RegisterForm {
     pub email: String,
     pub password: String,
+    /// Collected at registration and then discarded — never persisted.
+    #[allow(dead_code)]
     pub name: String,
 }
 

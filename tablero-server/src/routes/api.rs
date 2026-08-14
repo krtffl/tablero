@@ -22,6 +22,8 @@ pub struct StatsQuery {
 
 #[derive(Debug, Deserialize)]
 pub struct BreakdownQuery {
+    /// Deserialized from the query string but never read by the handler.
+    #[allow(dead_code)]
     pub site_id: i64,
     pub period: Option<String>,
     pub from: Option<String>,
@@ -32,6 +34,8 @@ pub struct BreakdownQuery {
 
 #[derive(Debug, Deserialize)]
 pub struct DeviceQuery {
+    /// Deserialized from the query string but never read by the handler.
+    #[allow(dead_code)]
     pub site_id: i64,
     pub period: Option<String>,
     pub from: Option<String>,
