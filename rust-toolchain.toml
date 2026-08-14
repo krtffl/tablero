@@ -1,0 +1,15 @@
+# Pin the toolchain instead of tracking whatever `stable` resolves to that day.
+#
+# CI runs `dtolnay/rust-toolchain@stable` with `-D warnings` and workspace-wide
+# clippy::pedantic. That combination means a new stable can turn this repo red
+# with zero source changes: 1.97 introduced duration_suboptimal_units and
+# ignored_unit_patterns, and both broke CI here on code that had not been
+# touched. Clippy also aborts per crate, so a new lint in one crate hides every
+# later crate — tablero-server's dead_code findings only surfaced once
+# tablero-core was clean.
+#
+# `rustup default` (which the action sets) loses to this file, so the pin holds
+# even though the workflow still says @stable.
+[toolchain]
+channel = "1.97.1"
+components = ["clippy", "rustfmt"]
