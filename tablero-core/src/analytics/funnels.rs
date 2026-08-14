@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use duckdb::types::Value as DuckValue;
 use serde::Serialize;
 
 use crate::db::duckdb::DuckDbPool;
@@ -206,7 +207,6 @@ fn get_sequential_visitors(
         .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
     // Build params: fixed params + candidate hashes
-    use duckdb::types::Value as DuckValue;
     let mut params: Vec<DuckValue> = vec![
         DuckValue::BigInt(site_id),
         DuckValue::Text(from_str.to_owned()),

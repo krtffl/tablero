@@ -14,7 +14,7 @@ pub enum Bucket {
 }
 
 impl Bucket {
-    /// DuckDB `date_trunc` interval string.
+    /// `DuckDB` `date_trunc` interval string.
     const fn as_trunc(self) -> &'static str {
         match self {
             Self::Minute => "minute",

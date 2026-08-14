@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn same_visitor_within_timeout_gets_same_session() {
-        let mut tracker = SessionTracker::new(Duration::from_secs(1800));
+        let mut tracker = SessionTracker::new(Duration::from_mins(30));
         let s1 = tracker.track("visitor-abc");
         let s2 = tracker.track("visitor-abc");
         assert_eq!(s1, s2);
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn different_visitors_get_different_sessions() {
-        let mut tracker = SessionTracker::new(Duration::from_secs(1800));
+        let mut tracker = SessionTracker::new(Duration::from_mins(30));
         let s1 = tracker.track("visitor-abc");
         let s2 = tracker.track("visitor-xyz");
         assert_ne!(s1, s2);
@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn cleanup_keeps_active_entries() {
-        let mut tracker = SessionTracker::new(Duration::from_secs(60));
+        let mut tracker = SessionTracker::new(Duration::from_mins(1));
         tracker.track("visitor-abc");
         tracker.cleanup_expired();
         assert_eq!(tracker.active_count(), 1);

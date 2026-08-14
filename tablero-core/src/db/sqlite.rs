@@ -1,19 +1,20 @@
 use std::path::Path;
 
+use rand::Rng;
 use rusqlite::Connection;
 use tracing::info;
 
 use crate::account::{Account, DailySalt, GoalDefinition, GoalType, Site};
 use crate::error::TableroError;
 
-/// Wrapper around a SQLite connection for metadata storage
+/// Wrapper around a `SQLite` connection for metadata storage
 /// (accounts, sites, salts, sessions, goal definitions).
 pub struct SqlitePool {
     pub(crate) conn: Connection,
 }
 
 impl SqlitePool {
-    /// Get a reference to the underlying SQLite connection.
+    /// Get a reference to the underlying `SQLite` connection.
     ///
     /// Useful for modules that need direct access to the connection
     /// (e.g., the compliance module).
@@ -22,7 +23,7 @@ impl SqlitePool {
         &self.conn
     }
 
-    /// Open (or create) a SQLite database at the given path and run
+    /// Open (or create) a `SQLite` database at the given path and run
     /// schema migrations.
     ///
     /// # Errors
@@ -36,7 +37,7 @@ impl SqlitePool {
         Ok(pool)
     }
 
-    /// Open an in-memory SQLite database (useful for testing).
+    /// Open an in-memory `SQLite` database (useful for testing).
     ///
     /// # Errors
     ///
@@ -332,7 +333,6 @@ impl SqlitePool {
         }
 
         // Generate a new random 32-byte hex salt
-        use rand::Rng;
         let salt_bytes: [u8; 32] = rand::rng().random();
         let salt_hex = hex::encode(salt_bytes);
 

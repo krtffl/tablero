@@ -21,7 +21,7 @@ pub enum Dimension {
 }
 
 impl Dimension {
-    /// The raw DuckDB column (or expression) for this dimension.
+    /// The raw `DuckDB` column (or expression) for this dimension.
     fn column_expr(self) -> &'static str {
         match self {
             Self::Pages | Self::EntryPages | Self::ExitPages => "url_path",
@@ -53,7 +53,7 @@ pub struct BreakdownResult {
     pub total: u64,
 }
 
-/// Translate raw device_type integer to Spanish label.
+/// Translate raw `device_type` integer to Spanish label.
 fn device_type_label(raw: &str) -> String {
     match raw {
         "0" => "Escritorio".to_owned(),
@@ -85,6 +85,10 @@ fn display_name(dim: Dimension, raw: Option<String>) -> String {
 /// # Errors
 ///
 /// Returns [`TableroError::DuckDb`] on query failure.
+// 109 lines against clippy's 100: this is a single flat SQL-building function
+// with one branch per dimension. Splitting it would scatter one query across
+// several functions for no readability gain.
+#[allow(clippy::too_many_lines)]
 pub fn get_breakdown(
     duck: &DuckDbPool,
     site_id: i64,

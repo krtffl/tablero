@@ -152,16 +152,16 @@ pub fn enrich_event(
         .and_then(|u| u.host_str().map(ToOwned::to_owned))
         .unwrap_or_default();
 
-    let utm = parsed_url
-        .as_ref()
-        .map(extract_utm_params)
-        .unwrap_or(UtmParams {
+    let utm = parsed_url.as_ref().map_or(
+        UtmParams {
             source: None,
             medium: None,
             campaign: None,
             term: None,
             content: None,
-        });
+        },
+        extract_utm_params,
+    );
 
     // Classify referrer
     let (referrer_source, referrer_medium) = raw

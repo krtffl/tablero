@@ -7,7 +7,7 @@ use maxminddb::{MaxMindDbError, Reader};
 use serde::Deserialize;
 use tracing::debug;
 
-/// GeoIP lookup result containing country, region, and city.
+/// `GeoIP` lookup result containing country, region, and city.
 #[derive(Debug, Clone, Default)]
 pub struct GeoLookup {
     pub country_code: Option<String>,
@@ -15,7 +15,7 @@ pub struct GeoLookup {
     pub city: Option<String>,
 }
 
-/// Wrapper around a `maxminddb::Reader` for GeoIP lookups.
+/// Wrapper around a `maxminddb::Reader` for `GeoIP` lookups.
 ///
 /// The reader is backed by a memory-mapped `.mmdb` file and is safe to
 /// share across threads via `Arc`.
@@ -49,12 +49,12 @@ struct CityRecord {
 }
 
 impl GeoIpReader {
-    /// Open a MaxMind `.mmdb` file from disk.
+    /// Open a `MaxMind` `.mmdb` file from disk.
     ///
     /// # Errors
     ///
     /// Returns `MaxMindDbError` if the file cannot be read or is not a valid
-    /// MaxMind DB.
+    /// `MaxMind` DB.
     pub fn open(path: &Path) -> Result<Self, MaxMindDbError> {
         let reader = Reader::open_readfile(path)?;
         Ok(Self {

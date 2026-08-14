@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::hash::BuildHasher;
 
 use url::Url;
 
@@ -18,9 +19,9 @@ use crate::event::{EventType, RawEvent};
 ///
 /// Returns [`TableroError::InvalidEvent`] if the event fails validation,
 /// or [`TableroError::SiteNotFound`] if the domain is not registered.
-pub fn validate_event(
+pub fn validate_event<S: BuildHasher>(
     event: &RawEvent,
-    registered_domains: &HashMap<String, i64>,
+    registered_domains: &HashMap<String, i64, S>,
 ) -> Result<i64, TableroError> {
     // 1. Validate event type
     if EventType::from_str_value(&event.event_type).is_none() {
