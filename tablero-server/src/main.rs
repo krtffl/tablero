@@ -3,9 +3,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
+use axum::Router;
 use axum::middleware as axum_mw;
 use axum::routing::{get, post};
-use axum::Router;
 use clap::Parser;
 use tokio::sync::Mutex;
 use tracing::{debug, info, warn};
@@ -31,6 +31,9 @@ struct Cli {
     config: PathBuf,
 }
 
+// 187 lines against clippy's 100. main() is a flat startup sequence — config,
+// tracing, DB pools, router, background tasks, listener — read top to bottom.
+#[allow(clippy::too_many_lines)]
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
@@ -63,7 +66,11 @@ async fn main() -> Result<()> {
 
     // Create a second DuckDB connection for the event buffer (it takes ownership)
     let buffer_duck = DuckDbPool::open(std::path::Path::new(&config.database.duckdb_path))?;
-    let buffer = Arc::new(EventBuffer::new(buffer_duck, Some(500), Some(Duration::from_secs(5))));
+    let buffer = Arc::new(EventBuffer::new(
+        buffer_duck,
+        Some(500),
+        Some(Duration::from_secs(5)),
+    ));
 
     // Initialize session tracker
     let session_timeout =
@@ -107,7 +114,10 @@ async fn main() -> Result<()> {
                 warn!(error = %e, "failed to load compliance classification trees");
                 std::collections::HashMap::new()
             });
-        info!(count = trees.len(), "loaded compliance classification trees");
+        info!(
+            count = trees.len(),
+            "loaded compliance classification trees"
+        );
 
         let checklists =
             tablero_compliance::checklist::definition::load_checklists_from_dir(checklists_dir)
@@ -162,7 +172,7 @@ async fn main() -> Result<()> {
     {
         let sessions_for_cleanup = state.sessions.clone();
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(Duration::from_secs(300)); // 5 minutes
+            let mut interval = tokio::time::interval(Duration::from_mins(5));
             loop {
                 interval.tick().await;
                 let mut tracker = sessions_for_cleanup.lock().await;
@@ -195,10 +205,7 @@ async fn main() -> Result<()> {
             "/dashboard/{site_id}/realtime/pages-fragment",
             get(routes::dashboard::realtime_pages_fragment),
         )
-        .route(
-            "/dashboard/{site_id}/pages",
-            get(routes::dashboard::pages),
-        )
+        .route("/dashboard/{site_id}/pages", get(routes::dashboard::pages))
         .route(
             "/dashboard/{site_id}/referrers",
             get(routes::dashboard::referrers),
@@ -211,14 +218,8 @@ async fn main() -> Result<()> {
             "/dashboard/{site_id}/devices",
             get(routes::dashboard::devices),
         )
-        .route(
-            "/dashboard/{site_id}/utms",
-            get(routes::dashboard::utms),
-        )
-        .route(
-            "/dashboard/{site_id}/goals",
-            get(routes::dashboard::goals),
-        )
+        .route("/dashboard/{site_id}/utms", get(routes::dashboard::utms))
+        .route("/dashboard/{site_id}/goals", get(routes::dashboard::goals))
         .layer(axum_mw::from_fn_with_state(
             state.clone(),
             middleware::auth::require_auth,

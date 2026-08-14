@@ -28,6 +28,7 @@ pub struct AppState {
     #[cfg(feature = "compliance")]
     pub compliance_trees: Option<Arc<HashMap<String, tablero_compliance::rules::DecisionTree>>>,
     #[cfg(feature = "compliance")]
-    pub compliance_checklists:
-        Option<Arc<HashMap<String, tablero_compliance::checklist::definition::ChecklistDefinition>>>,
+    pub compliance_checklists: Option<
+        Arc<HashMap<String, tablero_compliance::checklist::definition::ChecklistDefinition>>,
+    >,
 }

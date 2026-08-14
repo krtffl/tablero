@@ -142,25 +142,26 @@ pub fn enrich_event(
 ) -> ProcessedEvent {
     let parsed_url = Url::parse(&raw.url).ok();
 
-    let url_path = parsed_url
-        .as_ref()
-        .map_or_else(|| raw.url.clone(), |u| clean_url_path(u, strip_query_params));
+    let url_path = parsed_url.as_ref().map_or_else(
+        || raw.url.clone(),
+        |u| clean_url_path(u, strip_query_params),
+    );
 
     let url_host = parsed_url
         .as_ref()
         .and_then(|u| u.host_str().map(ToOwned::to_owned))
         .unwrap_or_default();
 
-    let utm = parsed_url
-        .as_ref()
-        .map(extract_utm_params)
-        .unwrap_or(UtmParams {
+    let utm = parsed_url.as_ref().map_or(
+        UtmParams {
             source: None,
             medium: None,
             campaign: None,
             term: None,
             content: None,
-        });
+        },
+        extract_utm_params,
+    );
 
     // Classify referrer
     let (referrer_source, referrer_medium) = raw
@@ -175,8 +176,8 @@ pub fn enrich_event(
 
     let ua_info = parse_user_agent(user_agent);
 
-    let event_type = EventType::from_str_value(&raw.event_type)
-        .unwrap_or(EventType::Pageview) as i8;
+    let event_type =
+        EventType::from_str_value(&raw.event_type).unwrap_or(EventType::Pageview) as i8;
 
     ProcessedEvent {
         site_id,
@@ -199,7 +200,9 @@ pub fn enrich_event(
         os: ua_info.os,
         os_version: ua_info.os_version,
         device_type: device_type as i8,
-        screen_width: raw.screen_width.map(|w| i16::try_from(w).unwrap_or(i16::MAX)),
+        screen_width: raw
+            .screen_width
+            .map(|w| i16::try_from(w).unwrap_or(i16::MAX)),
         goal_name: raw.goal_name.clone(),
         props: raw.props.clone(),
     }

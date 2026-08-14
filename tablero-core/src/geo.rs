@@ -3,11 +3,11 @@ use std::net::IpAddr;
 use std::path::Path;
 use std::sync::Arc;
 
-use maxminddb::{MaxMindDBError, Reader};
+use maxminddb::{MaxMindDbError, Reader};
 use serde::Deserialize;
 use tracing::debug;
 
-/// GeoIP lookup result containing country, region, and city.
+/// `GeoIP` lookup result containing country, region, and city.
 #[derive(Debug, Clone, Default)]
 pub struct GeoLookup {
     pub country_code: Option<String>,
@@ -15,7 +15,7 @@ pub struct GeoLookup {
     pub city: Option<String>,
 }
 
-/// Wrapper around a `maxminddb::Reader` for GeoIP lookups.
+/// Wrapper around a `maxminddb::Reader` for `GeoIP` lookups.
 ///
 /// The reader is backed by a memory-mapped `.mmdb` file and is safe to
 /// share across threads via `Arc`.
@@ -49,13 +49,13 @@ struct CityRecord {
 }
 
 impl GeoIpReader {
-    /// Open a MaxMind `.mmdb` file from disk.
+    /// Open a `MaxMind` `.mmdb` file from disk.
     ///
     /// # Errors
     ///
-    /// Returns `MaxMindDBError` if the file cannot be read or is not a valid
-    /// MaxMind DB.
-    pub fn open(path: &Path) -> Result<Self, MaxMindDBError> {
+    /// Returns `MaxMindDbError` if the file cannot be read or is not a valid
+    /// `MaxMind` DB.
+    pub fn open(path: &Path) -> Result<Self, MaxMindDbError> {
         let reader = Reader::open_readfile(path)?;
         Ok(Self {
             reader: Arc::new(reader),
@@ -69,8 +69,12 @@ impl GeoIpReader {
     #[must_use]
     pub fn lookup_country(&self, ip: &str) -> Option<String> {
         let addr: IpAddr = ip.parse().ok()?;
-        let record: GeoIpRecord = match self.reader.lookup(addr) {
-            Ok(r) => r,
+        let record: GeoIpRecord = match self.reader.lookup(addr).and_then(|r| r.decode()) {
+            Ok(Some(r)) => r,
+            Ok(None) => {
+                debug!(ip = %ip, "geoip_country_lookup_miss");
+                return None;
+            }
             Err(e) => {
                 debug!(ip = %ip, error = %e, "geoip_country_lookup_miss");
                 return None;
@@ -87,8 +91,12 @@ impl GeoIpReader {
     #[must_use]
     pub fn lookup_city(&self, ip: &str) -> Option<GeoLookup> {
         let addr: IpAddr = ip.parse().ok()?;
-        let record: GeoIpRecord = match self.reader.lookup(addr) {
-            Ok(r) => r,
+        let record: GeoIpRecord = match self.reader.lookup(addr).and_then(|r| r.decode()) {
+            Ok(Some(r)) => r,
+            Ok(None) => {
+                debug!(ip = %ip, "geoip_city_lookup_miss");
+                return None;
+            }
             Err(e) => {
                 debug!(ip = %ip, error = %e, "geoip_city_lookup_miss");
                 return None;

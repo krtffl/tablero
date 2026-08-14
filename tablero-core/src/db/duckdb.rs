@@ -5,13 +5,13 @@ use tracing::info;
 use crate::error::TableroError;
 use crate::event::ProcessedEvent;
 
-/// Wrapper around a DuckDB connection for analytics event storage.
+/// Wrapper around a `DuckDB` connection for analytics event storage.
 pub struct DuckDbPool {
     pub(crate) conn: duckdb::Connection,
 }
 
 impl DuckDbPool {
-    /// Open (or create) a DuckDB database at the given path and run
+    /// Open (or create) a `DuckDB` database at the given path and run
     /// schema migrations.
     ///
     /// # Errors
@@ -28,14 +28,14 @@ impl DuckDbPool {
         Ok(pool)
     }
 
-    /// Open an in-memory DuckDB database (useful for testing).
+    /// Open an in-memory `DuckDB` database (useful for testing).
     ///
     /// # Errors
     ///
     /// Returns [`TableroError::DuckDb`] on failure.
     pub fn open_in_memory() -> Result<Self, TableroError> {
-        let conn =
-            duckdb::Connection::open_in_memory().map_err(|e| TableroError::DuckDb(e.to_string()))?;
+        let conn = duckdb::Connection::open_in_memory()
+            .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
         let pool = Self { conn };
         pool.init()?;
@@ -77,7 +77,7 @@ impl DuckDbPool {
         Ok(())
     }
 
-    /// Insert a batch of processed events into DuckDB.
+    /// Insert a batch of processed events into `DuckDB`.
     ///
     /// # Errors
     ///

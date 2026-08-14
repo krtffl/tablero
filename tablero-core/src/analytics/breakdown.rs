@@ -21,7 +21,7 @@ pub enum Dimension {
 }
 
 impl Dimension {
-    /// The raw DuckDB column (or expression) for this dimension.
+    /// The raw `DuckDB` column (or expression) for this dimension.
     fn column_expr(self) -> &'static str {
         match self {
             Self::Pages | Self::EntryPages | Self::ExitPages => "url_path",
@@ -53,7 +53,7 @@ pub struct BreakdownResult {
     pub total: u64,
 }
 
-/// Translate raw device_type integer to Spanish label.
+/// Translate raw `device_type` integer to Spanish label.
 fn device_type_label(raw: &str) -> String {
     match raw {
         "0" => "Escritorio".to_owned(),
@@ -85,6 +85,10 @@ fn display_name(dim: Dimension, raw: Option<String>) -> String {
 /// # Errors
 ///
 /// Returns [`TableroError::DuckDb`] on query failure.
+// 109 lines against clippy's 100: this is a single flat SQL-building function
+// with one branch per dimension. Splitting it would scatter one query across
+// several functions for no readability gain.
+#[allow(clippy::too_many_lines)]
 pub fn get_breakdown(
     duck: &DuckDbPool,
     site_id: i64,
@@ -114,8 +118,7 @@ pub fn get_breakdown(
         .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
     let sql = match dimension {
-        Dimension::EntryPages => {
-            "WITH entry AS (
+        Dimension::EntryPages => "WITH entry AS (
                 SELECT session_hash, url_path,
                        ROW_NUMBER() OVER (PARTITION BY session_hash ORDER BY timestamp ASC) AS rn
                 FROM events
@@ -135,10 +138,8 @@ pub fn get_breakdown(
             GROUP BY entry.url_path
             ORDER BY visitors DESC
             LIMIT ?4 OFFSET ?5"
-                .to_owned()
-        }
-        Dimension::ExitPages => {
-            "WITH exit_page AS (
+            .to_owned(),
+        Dimension::ExitPages => "WITH exit_page AS (
                 SELECT session_hash, url_path,
                        ROW_NUMBER() OVER (PARTITION BY session_hash ORDER BY timestamp DESC) AS rn
                 FROM events
@@ -158,8 +159,7 @@ pub fn get_breakdown(
             GROUP BY exit_page.url_path
             ORDER BY visitors DESC
             LIMIT ?4 OFFSET ?5"
-                .to_owned()
-        }
+            .to_owned(),
         _ => format!(
             "SELECT CAST({col} AS VARCHAR) AS dim_val,
                     COUNT(DISTINCT visitor_hash) AS visitors,

@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// A registered account (maps to the `accounts` SQLite table).
+/// A registered account (maps to the `accounts` `SQLite` table).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Account {
     pub id: i64,
@@ -10,7 +10,7 @@ pub struct Account {
     pub created_at: DateTime<Utc>,
 }
 
-/// A tracked website (maps to the `sites` SQLite table).
+/// A tracked website (maps to the `sites` `SQLite` table).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Site {
     pub id: i64,

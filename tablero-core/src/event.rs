@@ -77,7 +77,7 @@ impl DeviceType {
     }
 }
 
-/// Fully enriched event ready for storage in DuckDB.
+/// Fully enriched event ready for storage in `DuckDB`.
 #[derive(Debug, Serialize)]
 pub struct ProcessedEvent {
     pub site_id: i64,

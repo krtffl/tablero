@@ -1,19 +1,20 @@
 use std::path::Path;
 
+use rand::Rng;
 use rusqlite::Connection;
 use tracing::info;
 
 use crate::account::{Account, DailySalt, GoalDefinition, GoalType, Site};
 use crate::error::TableroError;
 
-/// Wrapper around a SQLite connection for metadata storage
+/// Wrapper around a `SQLite` connection for metadata storage
 /// (accounts, sites, salts, sessions, goal definitions).
 pub struct SqlitePool {
     pub(crate) conn: Connection,
 }
 
 impl SqlitePool {
-    /// Get a reference to the underlying SQLite connection.
+    /// Get a reference to the underlying `SQLite` connection.
     ///
     /// Useful for modules that need direct access to the connection
     /// (e.g., the compliance module).
@@ -22,7 +23,7 @@ impl SqlitePool {
         &self.conn
     }
 
-    /// Open (or create) a SQLite database at the given path and run
+    /// Open (or create) a `SQLite` database at the given path and run
     /// schema migrations.
     ///
     /// # Errors
@@ -36,7 +37,7 @@ impl SqlitePool {
         Ok(pool)
     }
 
-    /// Open an in-memory SQLite database (useful for testing).
+    /// Open an in-memory `SQLite` database (useful for testing).
     ///
     /// # Errors
     ///
@@ -56,9 +57,7 @@ impl SqlitePool {
         // Embedded migrations (compile-time)
         const MIGRATION_001: &str = include_str!("../../../migrations/sqlite/001_initial.sql");
 
-        let migrations: &[(&str, &str)] = &[
-            ("001_initial", MIGRATION_001),
-        ];
+        let migrations: &[(&str, &str)] = &[("001_initial", MIGRATION_001)];
 
         // Ensure migration tracking table exists
         self.conn.execute_batch(
@@ -127,7 +126,10 @@ impl SqlitePool {
                     rusqlite::Error::FromSqlConversionFailure(
                         3,
                         rusqlite::types::Type::Text,
-                        Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{e}"))),
+                        Box::new(std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            format!("{e}"),
+                        )),
                     )
                 })?,
             })
@@ -185,7 +187,12 @@ impl SqlitePool {
     /// # Errors
     ///
     /// Returns [`TableroError::Sqlite`] on constraint violation or DB error.
-    pub fn create_site(&self, account_id: i64, domain: &str, timezone: &str) -> Result<i64, TableroError> {
+    pub fn create_site(
+        &self,
+        account_id: i64,
+        domain: &str,
+        timezone: &str,
+    ) -> Result<i64, TableroError> {
         self.conn.execute(
             "INSERT INTO sites (account_id, domain, timezone) VALUES (?1, ?2, ?3)",
             rusqlite::params![account_id, domain, timezone],
@@ -216,7 +223,10 @@ impl SqlitePool {
                         rusqlite::Error::FromSqlConversionFailure(
                             5,
                             rusqlite::types::Type::Text,
-                            Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{e}"))),
+                            Box::new(std::io::Error::new(
+                                std::io::ErrorKind::InvalidData,
+                                format!("{e}"),
+                            )),
                         )
                     })?,
                 })
@@ -232,9 +242,7 @@ impl SqlitePool {
     ///
     /// Returns [`TableroError::Sqlite`] on DB error.
     pub fn get_all_domains(&self) -> Result<std::collections::HashMap<String, i64>, TableroError> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT domain, id FROM sites")?;
+        let mut stmt = self.conn.prepare("SELECT domain, id FROM sites")?;
 
         let mut domains = std::collections::HashMap::new();
         let rows = stmt.query_map([], |row| {
@@ -284,14 +292,20 @@ impl SqlitePool {
                     rusqlite::Error::FromSqlConversionFailure(
                         2,
                         rusqlite::types::Type::Text,
-                        Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{e}"))),
+                        Box::new(std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            format!("{e}"),
+                        )),
                     )
                 })?,
                 expires_at: row.get::<_, String>(3)?.parse().map_err(|e| {
                     rusqlite::Error::FromSqlConversionFailure(
                         3,
                         rusqlite::types::Type::Text,
-                        Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{e}"))),
+                        Box::new(std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            format!("{e}"),
+                        )),
                     )
                 })?,
             })
@@ -319,12 +333,11 @@ impl SqlitePool {
         }
 
         // Generate a new random 32-byte hex salt
-        use rand::Rng;
         let salt_bytes: [u8; 32] = rand::rng().random();
         let salt_hex = hex::encode(salt_bytes);
 
-        let expires_at = chrono::Utc::now()
-            + chrono::Duration::hours(i64::from(salt_rotation_hours));
+        let expires_at =
+            chrono::Utc::now() + chrono::Duration::hours(i64::from(salt_rotation_hours));
         let expires_str = expires_at.format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
         self.create_salt(&salt_hex, &expires_str)?;
@@ -382,7 +395,10 @@ impl SqlitePool {
                         rusqlite::Error::FromSqlConversionFailure(
                             4,
                             rusqlite::types::Type::Text,
-                            Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{e}"))),
+                            Box::new(std::io::Error::new(
+                                std::io::ErrorKind::InvalidData,
+                                format!("{e}"),
+                            )),
                         )
                     })?,
                 })

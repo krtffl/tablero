@@ -213,10 +213,7 @@ pub mod compliance {
         name: String,
     }
 
-    async fn system_detail(
-        State(state): State<AppState>,
-        Path(id): Path<i64>,
-    ) -> Response {
+    async fn system_detail(State(state): State<AppState>, Path(id): Path<i64>) -> Response {
         let sqlite = state.sqlite.lock().await;
         let conn = sqlite.connection();
 
@@ -247,17 +244,14 @@ pub mod compliance {
             });
         }
 
-        let trees = state
-            .compliance_trees
-            .as_ref()
-            .map_or_else(Vec::new, |t| {
-                t.iter()
-                    .map(|(id, tree)| TreeSummary {
-                        id: id.clone(),
-                        name: tree.name.clone(),
-                    })
-                    .collect()
-            });
+        let trees = state.compliance_trees.as_ref().map_or_else(Vec::new, |t| {
+            t.iter()
+                .map(|(id, tree)| TreeSummary {
+                    id: id.clone(),
+                    name: tree.name.clone(),
+                })
+                .collect()
+        });
 
         render_template(SystemDetailTemplate {
             active: "inventory".to_owned(),
@@ -280,10 +274,7 @@ pub mod compliance {
         error: Option<String>,
     }
 
-    async fn edit_system_form(
-        State(state): State<AppState>,
-        Path(id): Path<i64>,
-    ) -> Response {
+    async fn edit_system_form(State(state): State<AppState>, Path(id): Path<i64>) -> Response {
         let sqlite = state.sqlite.lock().await;
         let conn = sqlite.connection();
 
@@ -343,10 +334,7 @@ pub mod compliance {
     // Inventory - Retire
     // ---------------------------------------------------------------------------
 
-    async fn retire_system(
-        State(state): State<AppState>,
-        Path(id): Path<i64>,
-    ) -> Response {
+    async fn retire_system(State(state): State<AppState>, Path(id): Path<i64>) -> Response {
         let sqlite = state.sqlite.lock().await;
         let conn = sqlite.connection();
 
@@ -553,9 +541,7 @@ pub mod compliance {
             }) => {
                 // Save the completed assessment
                 let answers_json = serde_json::to_string(&answers).unwrap_or_default();
-                if let Ok(assess_id) =
-                    compliance_db::create_assessment(conn, id, &tree.version)
-                {
+                if let Ok(assess_id) = compliance_db::create_assessment(conn, id, &tree.version) {
                     let _ = compliance_db::update_assessment(
                         conn,
                         assess_id,
@@ -567,8 +553,7 @@ pub mod compliance {
                 }
 
                 // Update system classification
-                let _ =
-                    compliance_db::update_ai_system_classification(conn, id, &classification);
+                let _ = compliance_db::update_ai_system_classification(conn, id, &classification);
 
                 let label = classification_label(&classification).to_owned();
                 render_template(AssessmentResultTemplate {
@@ -662,10 +647,7 @@ pub mod compliance {
                     .items
                     .iter()
                     .map(|item| {
-                        let response = response_map
-                            .get(&item.id)
-                            .cloned()
-                            .unwrap_or_default();
+                        let response = response_map.get(&item.id).cloned().unwrap_or_default();
                         let note = notes_map.get(&item.id).cloned().unwrap_or_default();
                         let answered = response_map.contains_key(&item.id);
                         TemplateItem {
@@ -687,10 +669,7 @@ pub mod compliance {
             system,
             guide_id,
             checklist_name: definition.name.clone(),
-            checklist_description: definition
-                .description
-                .clone()
-                .unwrap_or_default(),
+            checklist_description: definition.description.clone().unwrap_or_default(),
             sections,
             progress,
         })
@@ -718,10 +697,8 @@ pub mod compliance {
             &form.response,
             form.notes.as_deref(),
         ) {
-            Ok(()) => Redirect::to(&format!(
-                "/compliance/inventory/{id}/checklist/{guide_id}"
-            ))
-            .into_response(),
+            Ok(()) => Redirect::to(&format!("/compliance/inventory/{id}/checklist/{guide_id}"))
+                .into_response(),
             Err(e) => {
                 tracing::error!(error = %e, "save checklist response failed");
                 StatusCode::INTERNAL_SERVER_ERROR.into_response()

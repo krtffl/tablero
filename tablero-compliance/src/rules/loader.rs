@@ -23,7 +23,10 @@ pub fn load_trees_from_dir(dir: &Path) -> Result<HashMap<String, DecisionTree>, 
     }
 
     let entries = std::fs::read_dir(dir).map_err(|e| {
-        ComplianceError::Internal(format!("no se puede leer directorio {}: {e}", dir.display()))
+        ComplianceError::Internal(format!(
+            "no se puede leer directorio {}: {e}",
+            dir.display()
+        ))
     })?;
 
     for entry in entries {
@@ -39,10 +42,7 @@ pub fn load_trees_from_dir(dir: &Path) -> Result<HashMap<String, DecisionTree>, 
         }
 
         let content = std::fs::read_to_string(&path).map_err(|e| {
-            ComplianceError::Internal(format!(
-                "no se puede leer {}: {e}",
-                path.display()
-            ))
+            ComplianceError::Internal(format!("no se puede leer {}: {e}", path.display()))
         })?;
 
         let tree: DecisionTree = serde_yaml_ng::from_str(&content)?;
@@ -135,7 +135,7 @@ nodes:
         let first = tree.first_node().unwrap();
         match first {
             super::super::DecisionNode::Question { id, .. } => assert_eq!(id, "q1"),
-            _ => panic!("expected question node"),
+            super::super::DecisionNode::Result { .. } => panic!("expected question node"),
         }
     }
 }

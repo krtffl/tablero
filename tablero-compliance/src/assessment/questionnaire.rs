@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::error::ComplianceError;
-use crate::rules::classifier::{self, StepResult};
 use crate::rules::DecisionTree;
+use crate::rules::classifier::{self, StepResult};
 
 /// A recorded answer in the assessment questionnaire.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -124,10 +124,7 @@ impl QuestionnaireState {
     /// # Errors
     ///
     /// Returns an error if the current node cannot be found.
-    pub fn current_step(
-        &self,
-        tree: &DecisionTree,
-    ) -> Result<StepResult, ComplianceError> {
+    pub fn current_step(&self, tree: &DecisionTree) -> Result<StepResult, ComplianceError> {
         classifier::step(tree, &self.current_node_id)
     }
 }

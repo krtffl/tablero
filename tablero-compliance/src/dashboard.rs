@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::hash::BuildHasher;
 
 use rusqlite::Connection;
 
@@ -41,10 +42,10 @@ pub struct SystemChecklistSummary {
 /// # Errors
 ///
 /// Returns [`ComplianceError::Database`] on database failures.
-pub fn build_dashboard(
+pub fn build_dashboard<S: BuildHasher>(
     conn: &Connection,
     account_id: i64,
-    checklists: &HashMap<String, ChecklistDefinition>,
+    checklists: &HashMap<String, ChecklistDefinition, S>,
 ) -> Result<DashboardData, ComplianceError> {
     let systems = db::list_ai_systems(conn, account_id)?;
 
@@ -65,10 +66,10 @@ pub fn build_dashboard(
         *by_status.entry(system.status.clone()).or_insert(0) += 1;
 
         // Check for in-progress assessments
-        if let Some(assessment) = db::get_latest_assessment(conn, system.id)? {
-            if assessment.status == "in_progress" {
-                pending_assessments += 1;
-            }
+        if let Some(assessment) = db::get_latest_assessment(conn, system.id)?
+            && assessment.status == "in_progress"
+        {
+            pending_assessments += 1;
         }
 
         // Calculate checklist progress
@@ -173,8 +174,7 @@ sections:
     fn test_dashboard_checklist_progress() {
         let (conn, checklists) = setup();
 
-        let sys_id =
-            db::create_ai_system(&conn, 1, "Sistema", None, "Prop", None, None).unwrap();
+        let sys_id = db::create_ai_system(&conn, 1, "Sistema", None, "Prop", None, None).unwrap();
 
         // Answer one of two required items
         db::save_checklist_response(&conn, sys_id, "test_guide", "item1", "yes", None).unwrap();
@@ -189,8 +189,7 @@ sections:
     fn test_dashboard_pending_assessment() {
         let (conn, checklists) = setup();
 
-        let sys_id =
-            db::create_ai_system(&conn, 1, "Sistema", None, "Prop", None, None).unwrap();
+        let sys_id = db::create_ai_system(&conn, 1, "Sistema", None, "Prop", None, None).unwrap();
         db::create_assessment(&conn, sys_id, "2026.1").unwrap();
 
         let data = build_dashboard(&conn, 1, &checklists).unwrap();

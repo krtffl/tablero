@@ -1,7 +1,7 @@
+use axum::Form;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::Form;
 use axum_extra::extract::cookie::{Cookie, CookieJar};
 use serde::Deserialize;
 
@@ -23,6 +23,8 @@ pub struct LoginForm {
 pub struct RegisterForm {
     pub email: String,
     pub password: String,
+    /// Collected at registration and then discarded — never persisted.
+    #[allow(dead_code)]
     pub name: String,
 }
 
@@ -81,10 +83,7 @@ pub async fn register(
 /// `POST /logout`
 ///
 /// Clears the session cookie and invalidates the session server-side.
-pub async fn logout(
-    State(state): State<AppState>,
-    cookies: CookieJar,
-) -> impl IntoResponse {
+pub async fn logout(State(state): State<AppState>, cookies: CookieJar) -> impl IntoResponse {
     if let Some(session_cookie) = cookies.get(SESSION_COOKIE) {
         let token = session_cookie.value().to_owned();
         let sqlite = state.sqlite.lock().await;

@@ -74,11 +74,7 @@ pub fn generate_session_token() -> String {
 ///
 /// Returns [`TableroError::Sqlite`] on constraint violations (e.g. duplicate
 /// email) or [`TableroError::Internal`] if password hashing fails.
-pub fn register(
-    sqlite: &SqlitePool,
-    email: &str,
-    password: &str,
-) -> Result<Account, TableroError> {
+pub fn register(sqlite: &SqlitePool, email: &str, password: &str) -> Result<Account, TableroError> {
     let password_hash = hash_password(password)?;
     let id = sqlite.create_account(email, &password_hash)?;
 
