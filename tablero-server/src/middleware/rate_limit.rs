@@ -12,8 +12,7 @@ use governor::state::keyed::DefaultKeyedStateStore;
 use governor::{Quota, RateLimiter};
 
 /// Keyed rate limiter: one bucket per IP address.
-pub type KeyedLimiter =
-    RateLimiter<IpAddr, DefaultKeyedStateStore<IpAddr>, DefaultClock>;
+pub type KeyedLimiter = RateLimiter<IpAddr, DefaultKeyedStateStore<IpAddr>, DefaultClock>;
 
 /// Create a global rate limiter for the ingestion endpoint.
 ///
@@ -36,10 +35,7 @@ pub async fn rate_limit_middleware(
     next: Next,
 ) -> Response {
     // Extract the limiter from request extensions (set in main.rs layer)
-    let limiter = request
-        .extensions()
-        .get::<Arc<KeyedLimiter>>()
-        .cloned();
+    let limiter = request.extensions().get::<Arc<KeyedLimiter>>().cloned();
 
     if let Some(limiter) = limiter {
         match limiter.check_key(&addr.ip()) {

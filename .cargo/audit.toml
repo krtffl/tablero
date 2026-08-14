@@ -1,0 +1,16 @@
+[advisories]
+# RUSTSEC-2026-0235 — rkyv 0.7.46, out-of-bounds read on Rc/Arc archive validation.
+#
+# Not fixable by a dependency bump and not reachable in this build:
+#   * The advisory requires rkyv >= 0.8.17 (a semver-major move off 0.7).
+#   * rkyv reaches Cargo.lock only via rust_decimal -> duckdb. Every published
+#     rust_decimal, up to and including the latest 1.42.1, declares
+#     `rkyv = { version = "^0.7.46", optional = true }`, so no `cargo update`
+#     can pull in 0.8.x while rust_decimal is in the tree.
+#   * That dependency is optional and is NOT enabled here: duckdb turns on only
+#     rust_decimal's `default` feature (serde + std). `cargo tree -i rkyv` prints
+#     "nothing to print", i.e. rkyv is present in the lockfile but never compiled
+#     or linked. tablero does not deserialize rkyv archives anywhere.
+#
+# Re-check when rust_decimal ships an rkyv 0.8 upgrade, then delete this entry.
+ignore = ["RUSTSEC-2026-0235"]

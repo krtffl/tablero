@@ -167,18 +167,21 @@ fn compute_period_stats(
     #[allow(clippy::cast_precision_loss)]
     let views_per_visit = pageviews as f64 / visits as f64;
 
-    Ok((pageviews, visitors, visits, bounce_rate, avg_duration, views_per_visit))
+    Ok((
+        pageviews,
+        visitors,
+        visits,
+        bounce_rate,
+        avg_duration,
+        views_per_visit,
+    ))
 }
 
 /// Percentage change helper. Returns 0.0 when the previous value is 0.
 #[allow(clippy::cast_precision_loss)]
 fn pct_change(current: u64, previous: u64) -> f64 {
     if previous == 0 {
-        if current == 0 {
-            0.0
-        } else {
-            100.0
-        }
+        if current == 0 { 0.0 } else { 100.0 }
     } else {
         (current as f64 - previous as f64) / previous as f64 * 100.0
     }
@@ -296,13 +299,9 @@ mod tests {
     #[test]
     fn aggregate_stats_basic() {
         let db = setup_test_db();
-        let stats = get_aggregate_stats(
-            &db,
-            1,
-            ts("2025-01-01 00:00:00"),
-            ts("2025-01-03 00:00:00"),
-        )
-        .unwrap();
+        let stats =
+            get_aggregate_stats(&db, 1, ts("2025-01-01 00:00:00"), ts("2025-01-03 00:00:00"))
+                .unwrap();
 
         assert_eq!(stats.pageviews, 6);
         assert_eq!(stats.visitors, 3);
@@ -315,13 +314,9 @@ mod tests {
     #[test]
     fn aggregate_stats_empty_period() {
         let db = setup_test_db();
-        let stats = get_aggregate_stats(
-            &db,
-            1,
-            ts("2024-01-01 00:00:00"),
-            ts("2024-01-02 00:00:00"),
-        )
-        .unwrap();
+        let stats =
+            get_aggregate_stats(&db, 1, ts("2024-01-01 00:00:00"), ts("2024-01-02 00:00:00"))
+                .unwrap();
 
         assert_eq!(stats.pageviews, 0);
         assert_eq!(stats.visitors, 0);
@@ -344,13 +339,9 @@ mod tests {
 
         // Current period: Jan 1 (3 pageviews, 2 visitors)
         // Previous period: Dec 31 (2 pageviews, 2 visitors)
-        let stats = get_aggregate_stats(
-            &db,
-            1,
-            ts("2025-01-01 00:00:00"),
-            ts("2025-01-02 00:00:00"),
-        )
-        .unwrap();
+        let stats =
+            get_aggregate_stats(&db, 1, ts("2025-01-01 00:00:00"), ts("2025-01-02 00:00:00"))
+                .unwrap();
 
         assert_eq!(stats.pageviews, 3);
         // pageviews changed from 2 to 3 => +50%

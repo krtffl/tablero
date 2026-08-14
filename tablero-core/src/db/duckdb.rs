@@ -34,8 +34,8 @@ impl DuckDbPool {
     ///
     /// Returns [`TableroError::DuckDb`] on failure.
     pub fn open_in_memory() -> Result<Self, TableroError> {
-        let conn =
-            duckdb::Connection::open_in_memory().map_err(|e| TableroError::DuckDb(e.to_string()))?;
+        let conn = duckdb::Connection::open_in_memory()
+            .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
         let pool = Self { conn };
         pool.init()?;

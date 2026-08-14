@@ -1,9 +1,9 @@
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 
 use crate::error::ComplianceError;
 use crate::inventory::models::AiSystem;
 
-/// Initialize the compliance schema in the given SQLite connection.
+/// Initialize the compliance schema in the given `SQLite` connection.
 ///
 /// All tables are prefixed with `compliance_` to avoid conflicts with
 /// the main tablero schema.
@@ -100,7 +100,10 @@ pub fn create_ai_system(
 /// # Errors
 ///
 /// Returns [`ComplianceError::Database`] on failure.
-pub fn list_ai_systems(conn: &Connection, account_id: i64) -> Result<Vec<AiSystem>, ComplianceError> {
+pub fn list_ai_systems(
+    conn: &Connection,
+    account_id: i64,
+) -> Result<Vec<AiSystem>, ComplianceError> {
     let mut stmt = conn.prepare(
         "SELECT id, account_id, name, provider, purpose, department,
                 risk_classification, status, notes, created_at, updated_at

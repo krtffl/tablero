@@ -123,14 +123,12 @@ pub async fn overview(
 
     let duck = state.duck.lock().await;
 
-    let aggregate = timeseries::get_aggregate_stats(&duck, site_id, from, to)
-        .unwrap_or_else(|e| {
-            tracing::error!(error = %e, "aggregate stats failed");
-            default_stats()
-        });
+    let aggregate = timeseries::get_aggregate_stats(&duck, site_id, from, to).unwrap_or_else(|e| {
+        tracing::error!(error = %e, "aggregate stats failed");
+        default_stats()
+    });
 
-    let series = timeseries::get_timeseries(&duck, site_id, from, to, bucket)
-        .unwrap_or_default();
+    let series = timeseries::get_timeseries(&duck, site_id, from, to, bucket).unwrap_or_default();
 
     let max_pageviews = series.iter().map(|p| p.pageviews).max().unwrap_or(0);
 
@@ -238,7 +236,9 @@ pub async fn realtime_pages_fragment(
 
     let mut html = String::new();
     if data.top_pages.is_empty() {
-        html.push_str(r#"<tr><td colspan="2" class="empty-state">Ning&uacute;n visitante activo</td></tr>"#);
+        html.push_str(
+            r#"<tr><td colspan="2" class="empty-state">Ning&uacute;n visitante activo</td></tr>"#,
+        );
     } else {
         for page in &data.top_pages {
             let _ = write!(
@@ -286,8 +286,19 @@ pub async fn pages(
     let limit: u32 = 20;
     let offset = (page - 1) * limit;
     let duck = state.duck.lock().await;
-    let result = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::Pages, limit + 1, offset)
-        .unwrap_or(BreakdownResult { items: vec![], total: 0 });
+    let result = breakdown::get_breakdown(
+        &duck,
+        site_id,
+        from,
+        to,
+        Dimension::Pages,
+        limit + 1,
+        offset,
+    )
+    .unwrap_or(BreakdownResult {
+        items: vec![],
+        total: 0,
+    });
 
     let has_more = result.items.len() > limit as usize;
     let items = if has_more {
@@ -301,7 +312,10 @@ pub async fn pages(
         site_name,
         period: period.to_owned(),
         active: "pages".to_owned(),
-        breakdown: BreakdownResult { items, total: result.total },
+        breakdown: BreakdownResult {
+            items,
+            total: result.total,
+        },
         page,
         has_more,
     })
@@ -341,8 +355,19 @@ pub async fn referrers(
     let limit: u32 = 20;
     let offset = (page - 1) * limit;
     let duck = state.duck.lock().await;
-    let result = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::Referrers, limit + 1, offset)
-        .unwrap_or(BreakdownResult { items: vec![], total: 0 });
+    let result = breakdown::get_breakdown(
+        &duck,
+        site_id,
+        from,
+        to,
+        Dimension::Referrers,
+        limit + 1,
+        offset,
+    )
+    .unwrap_or(BreakdownResult {
+        items: vec![],
+        total: 0,
+    });
 
     let has_more = result.items.len() > limit as usize;
     let items = if has_more {
@@ -356,7 +381,10 @@ pub async fn referrers(
         site_name,
         period: period.to_owned(),
         active: "referrers".to_owned(),
-        breakdown: BreakdownResult { items, total: result.total },
+        breakdown: BreakdownResult {
+            items,
+            total: result.total,
+        },
         page,
         has_more,
     })
@@ -396,8 +424,19 @@ pub async fn countries(
     let limit: u32 = 20;
     let offset = (page - 1) * limit;
     let duck = state.duck.lock().await;
-    let result = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::Countries, limit + 1, offset)
-        .unwrap_or(BreakdownResult { items: vec![], total: 0 });
+    let result = breakdown::get_breakdown(
+        &duck,
+        site_id,
+        from,
+        to,
+        Dimension::Countries,
+        limit + 1,
+        offset,
+    )
+    .unwrap_or(BreakdownResult {
+        items: vec![],
+        total: 0,
+    });
 
     let has_more = result.items.len() > limit as usize;
     let items = if has_more {
@@ -411,7 +450,10 @@ pub async fn countries(
         site_name,
         period: period.to_owned(),
         active: "countries".to_owned(),
-        breakdown: BreakdownResult { items, total: result.total },
+        breakdown: BreakdownResult {
+            items,
+            total: result.total,
+        },
         page,
         has_more,
     })
@@ -448,14 +490,18 @@ pub async fn devices(
     };
 
     let duck = state.duck.lock().await;
-    let empty = || BreakdownResult { items: vec![], total: 0 };
+    let empty = || BreakdownResult {
+        items: vec![],
+        total: 0,
+    };
 
     let browsers = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::Browsers, 20, 0)
         .unwrap_or_else(|_| empty());
     let os_list = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::Os, 20, 0)
         .unwrap_or_else(|_| empty());
-    let device_types = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::DeviceTypes, 20, 0)
-        .unwrap_or_else(|_| empty());
+    let device_types =
+        breakdown::get_breakdown(&duck, site_id, from, to, Dimension::DeviceTypes, 20, 0)
+            .unwrap_or_else(|_| empty());
 
     render_template(DevicesTemplate {
         site_id,
@@ -499,14 +545,20 @@ pub async fn utms(
     };
 
     let duck = state.duck.lock().await;
-    let empty = || BreakdownResult { items: vec![], total: 0 };
+    let empty = || BreakdownResult {
+        items: vec![],
+        total: 0,
+    };
 
-    let utm_sources = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmSources, 20, 0)
-        .unwrap_or_else(|_| empty());
-    let utm_mediums = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmMediums, 20, 0)
-        .unwrap_or_else(|_| empty());
-    let utm_campaigns = breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmCampaigns, 20, 0)
-        .unwrap_or_else(|_| empty());
+    let utm_sources =
+        breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmSources, 20, 0)
+            .unwrap_or_else(|_| empty());
+    let utm_mediums =
+        breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmMediums, 20, 0)
+            .unwrap_or_else(|_| empty());
+    let utm_campaigns =
+        breakdown::get_breakdown(&duck, site_id, from, to, Dimension::UtmCampaigns, 20, 0)
+            .unwrap_or_else(|_| empty());
 
     render_template(UtmsTemplate {
         site_id,

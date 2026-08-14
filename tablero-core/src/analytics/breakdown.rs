@@ -114,8 +114,7 @@ pub fn get_breakdown(
         .map_err(|e| TableroError::DuckDb(e.to_string()))?;
 
     let sql = match dimension {
-        Dimension::EntryPages => {
-            "WITH entry AS (
+        Dimension::EntryPages => "WITH entry AS (
                 SELECT session_hash, url_path,
                        ROW_NUMBER() OVER (PARTITION BY session_hash ORDER BY timestamp ASC) AS rn
                 FROM events
@@ -135,10 +134,8 @@ pub fn get_breakdown(
             GROUP BY entry.url_path
             ORDER BY visitors DESC
             LIMIT ?4 OFFSET ?5"
-                .to_owned()
-        }
-        Dimension::ExitPages => {
-            "WITH exit_page AS (
+            .to_owned(),
+        Dimension::ExitPages => "WITH exit_page AS (
                 SELECT session_hash, url_path,
                        ROW_NUMBER() OVER (PARTITION BY session_hash ORDER BY timestamp DESC) AS rn
                 FROM events
@@ -158,8 +155,7 @@ pub fn get_breakdown(
             GROUP BY exit_page.url_path
             ORDER BY visitors DESC
             LIMIT ?4 OFFSET ?5"
-                .to_owned()
-        }
+            .to_owned(),
         _ => format!(
             "SELECT CAST({col} AS VARCHAR) AS dim_val,
                     COUNT(DISTINCT visitor_hash) AS visitors,

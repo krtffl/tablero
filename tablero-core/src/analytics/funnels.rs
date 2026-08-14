@@ -218,7 +218,8 @@ fn get_sequential_visitors(
         params.push(DuckValue::Text(c.clone()));
     }
 
-    let param_refs: Vec<&dyn duckdb::ToSql> = params.iter().map(|v| v as &dyn duckdb::ToSql).collect();
+    let param_refs: Vec<&dyn duckdb::ToSql> =
+        params.iter().map(|v| v as &dyn duckdb::ToSql).collect();
     let visitors = stmt
         .query_map(&*param_refs, |row| row.get::<_, String>(0))
         .map_err(|e| TableroError::DuckDb(e.to_string()))?

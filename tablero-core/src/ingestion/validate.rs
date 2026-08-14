@@ -43,12 +43,13 @@ pub fn validate_event(
     // 3. Look up site by domain (strip www. prefix for matching)
     let domain = host.strip_prefix("www.").unwrap_or(host);
 
-    let site_id = registered_domains
-        .get(domain)
-        .copied()
-        .ok_or_else(|| TableroError::SiteNotFound {
-            domain: domain.to_owned(),
-        })?;
+    let site_id =
+        registered_domains
+            .get(domain)
+            .copied()
+            .ok_or_else(|| TableroError::SiteNotFound {
+                domain: domain.to_owned(),
+            })?;
 
     // 4. If goal event, goal_name must be present
     if event.event_type == "goal" && event.goal_name.as_ref().is_none_or(String::is_empty) {

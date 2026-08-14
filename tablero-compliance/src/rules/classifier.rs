@@ -192,7 +192,7 @@ nodes:
                 assert_eq!(node_id, "q1");
                 assert_eq!(options.len(), 2);
             }
-            _ => panic!("expected question"),
+            StepResult::Classification { .. } => panic!("expected question"),
         }
     }
 
@@ -201,12 +201,10 @@ nodes:
         let tree = sample_tree();
         let result = step(&tree, "r_high").unwrap();
         match result {
-            StepResult::Classification {
-                classification, ..
-            } => {
+            StepResult::Classification { classification, .. } => {
                 assert_eq!(classification, "high_risk");
             }
-            _ => panic!("expected classification"),
+            StepResult::NextQuestion { .. } => panic!("expected classification"),
         }
     }
 
